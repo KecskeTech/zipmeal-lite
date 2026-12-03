@@ -509,7 +509,6 @@ input:focus { outline: none; border-color: var(--primary); box-shadow: 0 0 0 3px
 .day-card:hover { border-color: var(--line-strong); }
 .day-card.day-today {
   border-color: var(--primary);
-  box-shadow: inset 0 0 0 1px var(--primary);
 }
 /* Kiválasztás nélküli nap: meleg papír helyett halvány vörös jelölés. */
 .day-card.day-unselected {
