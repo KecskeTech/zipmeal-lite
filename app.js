@@ -1031,7 +1031,7 @@ let pendingCancelKey = null;
 function renderDayCard(day, today) {
   const d = new Date(day.iso + 'T12:00:00');
   const dayNum = d.getDate();
-  const weekday = ['Vas', 'Hét', 'Ked', 'Sze', 'Csü', 'Pén', 'Szo'][d.getDay()];
+  const weekday = ['Va', 'Hé', 'Ke', 'Sz', 'Cs', 'Pé', 'Sz'][d.getDay()];
   const month = d.toLocaleDateString('hu-HU', { month: 'long' });
   const isToday = day.iso === today;
   const cancelled = !!day.order?.cancelDate;
@@ -1091,7 +1091,7 @@ function renderDayCard(day, today) {
    alá, a napokat pedig összecsukható sorokként rajzolja ki. Csak a nyitott
    nap mutatja a részletes ételválasztót, így a hét egy képernyőn átlátható. */
 
-const WEEKDAY_SHORT = ['V', 'H', 'K', 'Sze', 'Cs', 'P', 'Szo'];
+const WEEKDAY_SHORT = ['Va', 'Hé', 'Ke', 'Sz', 'Cs', 'Pé', 'Sz'];
 
 /* A nyitva tartott napok (YYYY-MM-DD). A render újraépíti a DOM-ot, ezért
    kell külön állapotban tartani. */
@@ -1222,7 +1222,7 @@ function renderV2Strip(days, today) {
 function renderV2DayCard(day, today, showMonth = true) {
   const d = new Date(day.iso + 'T12:00:00');
   const dayNum = d.getDate();
-  const weekday = ['Vas', 'Hét', 'Ked', 'Sze', 'Csü', 'Pén', 'Szo'][d.getDay()];
+  const weekday = ['Va', 'Hé', 'Ke', 'Sz', 'Cs', 'Pé', 'Sz'][d.getDay()];
   const month = d.toLocaleDateString('hu-HU', { month: 'long' });
   const isToday = day.iso === today;
   const past = day.iso < today;
