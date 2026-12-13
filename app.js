@@ -1897,9 +1897,12 @@ async function navigateDay(dir) {
   const current = state.dayIso && days.some((d) => d.iso === state.dayIso)
     ? state.dayIso : null;
   // A héten belül a következő/előző ételes napot keressük, nem feltétlenül
-  // a naptár szerinti következő napot (a hétvégén nincs menü).
+  // a naptár szerinti következő napot (a hétvégén nincs menü). Visszafelé a
+  // legközelebbi kisebb nap kell, ezért fordított sorrendben keressük.
   const target = current
-    ? days.find((d) => (dir > 0 ? d.iso > current : d.iso < current))
+    ? (dir > 0
+      ? days.find((d) => d.iso > current)
+      : [...days].reverse().find((d) => d.iso < current))
     : (dir > 0 ? days[0] : days[days.length - 1]);
 
   if (target) {
