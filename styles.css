@@ -463,11 +463,30 @@ input:focus { outline: none; border-color: var(--primary); box-shadow: 0 0 0 3px
   gap: 12px;
   align-items: start;
 }
-/* Napi nézet: egyetlen napkártya, középre igazítva. */
+/* Napi nézet: egyetlen napkártya, a menükártyák alul-felül, fix magassággal
+   és középre igazított tartalommal (mint a referencia nézetben). */
 .week-days.day-mode {
   grid-template-columns: 1fr;
   max-width: 780px;
   margin: 0 auto;
+}
+.week-days.day-mode .meal-choices {
+  grid-template-columns: 1fr;
+  gap: 8px;
+}
+.week-days.day-mode .meal-choice {
+  height: clamp(108px, 11vh, 128px);
+  justify-content: center;
+}
+.week-days.day-mode .meal-group + .meal-group {
+  margin-top: 12px;
+  padding-top: 10px;
+}
+@media (max-width: 640px) {
+  .week-days.day-mode .meal-choice {
+    height: auto;
+    min-height: 96px;
+  }
 }
 @media (max-width: 420px) { .week-days { grid-template-columns: 1fr; } }
 
