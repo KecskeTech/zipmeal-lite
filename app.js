@@ -25,6 +25,20 @@ const API = 'https://zipmeal.hu/api';
    közös marad, az éles nézetet pedig nem érinti. */
 const V2_MODE = document.documentElement.dataset.v2 === '1';
 
+/* A hagyományos (V1) felület heti vagy napi bontásban jeleníthető meg. A
+   választás a beállításokban kapcsolható; a modern (V2) nézetre nem
+   vonatkozik, ezért ott a kapcsoló szürkítve jelenik meg. */
+const V1_LAYOUT_KEY = 'zm_v1_layout';
+
+function v1Layout() {
+  try { return localStorage.getItem(V1_LAYOUT_KEY) === 'day' ? 'day' : 'week'; }
+  catch (_) { return 'week'; }
+}
+
+function isDayView() {
+  return !V2_MODE && v1Layout() === 'day';
+}
+
 /* ---------- token storage ---------- */
 const store = {
   get access() { return localStorage.getItem('zm_access'); },
@@ -104,6 +118,38 @@ function initSettingsMenu() {
 }
 
 initSettingsMenu();
+
+/* ---------- hagyományos nézet: heti / napi ----------
+   A V1/V2 kapcsoló alatt egy második, csak a hagyományos felületre vonatkozó
+   váltó. Modern nézetben (v2.html) szürkítve, nem kattinthatóan jelenik meg. */
+function syncLayoutSetting() {
+  const layout = v1Layout();
+  document.querySelectorAll('[data-v1-layout]').forEach((btn) => {
+    const active = btn.dataset.v1Layout === layout;
+    btn.classList.toggle('is-active', active);
+    btn.setAttribute('aria-pressed', String(active));
+  });
+  const group = document.getElementById('traditional-layout-group');
+  if (!group) return;
+  group.classList.toggle('is-disabled', V2_MODE);
+  group.setAttribute('aria-disabled', String(V2_MODE));
+  group.querySelectorAll('button').forEach((b) => { b.disabled = V2_MODE; });
+}
+
+function initLayoutSetting() {
+  syncLayoutSetting();
+  document.querySelectorAll('[data-v1-layout]').forEach((btn) => {
+    btn.addEventListener('click', () => {
+      if (V2_MODE || btn.disabled || v1Layout() === btn.dataset.v1Layout) return;
+      try { localStorage.setItem(V1_LAYOUT_KEY, btn.dataset.v1Layout === 'day' ? 'day' : 'week'); } catch (_) { /* privát mód */ }
+      state.dayIso = null;
+      syncLayoutSetting();
+      if (state.data && !document.getElementById('main-view').hidden) renderDays();
+    });
+  });
+}
+
+initLayoutSetting();
 
 /* ---------- telepítés (PWA) ----------
    Chromiumon a beforeinstallprompt natív telepítő párbeszédjét nyitja.
@@ -282,6 +328,7 @@ function logout() {
   state.months = {};
   state.weekOffset = 0;
   state.weekRange = null;
+  state.dayIso = null;
   state.profile = null;
   state.autoScrolled = false;
   resetV2Ui();
@@ -301,6 +348,7 @@ const state = {
   months: {},    // hónaponkénti API-válaszok (memória-cache a heti navigációhoz)
   weekOffset: 0, // 0 = aktuális hét, -1 = előző hét, +1 = következő hét
   weekRange: null, // { week, monday, sunday, offset }
+  dayIso: null, // napi nézetben a megjelenített nap (YYYY-MM-DD)
   busy: false,
   refreshing: false, // induló háttér-frissítés a cache-elt étlap felett
   offline: false, // offline mód: becsült adatok, módosítás tiltva
@@ -1268,9 +1316,9 @@ function jumpToDay(iso) {
 
 /* Nyitáskor az aznapi ebédre (ha nincs, a következő elérhető napra) ugrunk. */
 function focusToday(days) {
-  // A v2 kompakt hetében a mai nap görgetés nélkül is látszik, így a
-  // fejléc alatti csík és a hét áttekintése nyitáskor a helyén marad.
-  if (V2_MODE) return;
+  // A v2 kompakt hetében és a napi nézetben a mai nap görgetés nélkül is
+  // látszik, így a fejléc és a navigáció nyitáskor a helyén marad.
+  if (V2_MODE || isDayView()) return;
   if (state.autoScrolled || state.weekOffset !== 0) return;
   const today = todayIso();
   const target = days.find((d) => d.iso === today) || days.find((d) => d.iso > today);
@@ -1282,13 +1330,53 @@ function focusToday(days) {
   });
 }
 
+/* Napi nézet: a fejléc a kiválasztott napot mutatja (Hétfő / 2026.12.14). */
+function dayHeaderLabel(iso) {
+  const d = new Date(iso + 'T12:00:00');
+  const wd = d.toLocaleDateString('hu-HU', { weekday: 'long' });
+  return {
+    title: wd.charAt(0).toUpperCase() + wd.slice(1),
+    date: `${d.getFullYear()}.${String(d.getMonth() + 1).padStart(2, '0')}.${String(d.getDate()).padStart(2, '0')}`,
+  };
+}
+
 function renderDays() {
   const days = collectDays();
   const range = state.weekRange || weekRangeForOffset(state.weekOffset);
+  const dayMode = isDayView();
+  const today = todayIso();
+  let currentDay = null;
+
+  // Napi nézetben a kiválasztott napot tartjuk meg, ha még a betöltött héten
+  // van és van hozzá menü; különben a mai, a következő ételes, végül az
+  // utolsó elérhető ételes napra állunk.
+  if (dayMode && days.length) {
+    currentDay = days.find((d) => d.iso === state.dayIso);
+    if (!currentDay) {
+      currentDay = days.find((d) => d.iso === today) || days.find((d) => d.iso > today) || days[days.length - 1];
+      state.dayIso = currentDay.iso;
+    }
+  }
+
   const weekNumEl = document.getElementById('week-number');
   const weekDatesEl = document.getElementById('week-dates');
-  if (weekNumEl) weekNumEl.textContent = `${range.week}. hét`;
-  if (weekDatesEl) weekDatesEl.textContent = fmtWeekRange(range.monday, range.sunday);
+  if (dayMode) {
+    const label = dayHeaderLabel(currentDay ? currentDay.iso : (state.dayIso || today));
+    if (weekNumEl) weekNumEl.textContent = label.title;
+    if (weekDatesEl) weekDatesEl.textContent = label.date;
+  } else {
+    if (weekNumEl) weekNumEl.textContent = `${range.week}. hét`;
+    if (weekDatesEl) weekDatesEl.textContent = fmtWeekRange(range.monday, range.sunday);
+  }
+
+  // A nyilak aria-felirata is kövesse a nézetet (hét vagy nap).
+  const navUnit = dayMode ? 'nap' : 'hét';
+  for (const [id, dirLabel] of [['prev-week', 'Előző'], ['next-week', 'Következő']]) {
+    const btn = document.getElementById(id);
+    if (!btn) continue;
+    btn.setAttribute('aria-label', `${dirLabel} ${navUnit}`);
+    btn.setAttribute('title', `${dirLabel} ${navUnit}`);
+  }
 
   if (!days.length) {
     if (V2_MODE) {
@@ -1302,11 +1390,19 @@ function renderDays() {
     return;
   }
 
-  const today = todayIso();
   const current = today >= range.monday && today <= range.sunday;
   if (V2_MODE) {
     renderV2Week(days, range, today, current);
     focusToday(days);
+    return;
+  }
+  if (dayMode) {
+    DAYS_EL.innerHTML = `
+      <section class="week-group${current ? ' week-current' : ''}" data-week-offset="${state.weekOffset}">
+        <div class="week-days day-mode">
+          ${renderDayCard(currentDay, today)}
+        </div>
+      </section>`;
     return;
   }
   DAYS_EL.innerHTML = `
@@ -1349,6 +1445,7 @@ async function chooseDiner(cardId) {
   state.months = {};
   state.weekOffset = 0;
   state.weekRange = null;
+  state.dayIso = null;
   state.data = null;
   state.dataNext = null;
   state.autoScrolled = false;
@@ -1746,6 +1843,7 @@ document.getElementById('switch-diner-btn').addEventListener('click', () => {
   state.months = {};
   state.weekOffset = 0;
   state.weekRange = null;
+  state.dayIso = null;
   resetV2Ui();
   setStatus('');
   DINER_ERROR_EL.hidden = true;
@@ -1787,8 +1885,46 @@ function navigateWeek(dir) {
   return loadWeek(state.weekOffset + dir, false, { skipEmpty: true, dir });
 }
 
-document.getElementById('prev-week').addEventListener('click', () => navigateWeek(-1));
-document.getElementById('next-week').addEventListener('click', () => navigateWeek(1));
+/* Napi nézet: a nyilak és a swipe egy-egy napot lépnek. Az étel nélküli
+   napokat (hétvége, szünet) átugorjuk; a hét határán átlépve a következő vagy
+   előző ételes hét töltődik be, ugyanúgy, mint a heti nézetben. */
+async function navigateDay(dir) {
+  if (!state.diner) return;
+  pendingCancelKey = null;
+  state.stayPinned = false;
+
+  const days = collectDays();
+  const current = state.dayIso && days.some((d) => d.iso === state.dayIso)
+    ? state.dayIso : null;
+  // A héten belül a következő/előző ételes napot keressük, nem feltétlenül
+  // a naptár szerinti következő napot (a hétvégén nincs menü).
+  const target = current
+    ? days.find((d) => (dir > 0 ? d.iso > current : d.iso < current))
+    : (dir > 0 ? days[0] : days[days.length - 1]);
+
+  if (target) {
+    state.dayIso = target.iso;
+    renderDays();
+    return;
+  }
+
+  // Nincs több ételes nap ebben a hétben: lépjünk a következő/előző ételes hétre.
+  await loadWeek(state.weekOffset + dir, false, { skipEmpty: true, dir });
+  const next = collectDays();
+  if (next.length) {
+    state.dayIso = dir > 0 ? next[0].iso : next[next.length - 1].iso;
+    renderDays();
+  }
+}
+
+/* A nyilak és a swipe közös belépője: a kiválasztott nézet szerint hetet vagy
+   napot vált. */
+function navigatePeriod(dir) {
+  return isDayView() ? navigateDay(dir) : navigateWeek(dir);
+}
+
+document.getElementById('prev-week').addEventListener('click', () => navigatePeriod(-1));
+document.getElementById('next-week').addEventListener('click', () => navigatePeriod(1));
 
 /* ---------- mobil gesztus: hétváltás húzással ----------
    Balra húzás → következő hét, jobbra húzás → előző hét (Instagram-szerűen).
@@ -1879,8 +2015,8 @@ function endWeekSwipe(e) {
   clearTimeout(swipeSuppressTimer);
   swipeSuppressTimer = setTimeout(() => { swipeSuppressClick = false; }, 500);
 
-  const dir = dx < 0 ? 1 : -1; // balra húzás → következő hét
-  Promise.resolve(navigateWeek(dir)).then(() => {
+  const dir = dx < 0 ? 1 : -1; // balra húzás → következő hét / nap
+  Promise.resolve(navigatePeriod(dir)).then(() => {
     if (!state.stayPinned) animateWeekIn(dir);
   });
 }
@@ -1938,7 +2074,11 @@ async function jumpToToday() {
   state.stayPinned = false;
   pinDir = 0;
   state.autoScrolled = false;
+  state.dayIso = null;
   await loadWeek(0, false, { skipEmpty: true, dir: 1 });
+  // Napi nézetben a loadWeek utáni render már a mai (vagy a következő ételes)
+  // napot rajzolja ki; nincs görgetnivaló.
+  if (isDayView()) return;
   const today = todayIso();
   const cards = Array.from(DAYS_EL.querySelectorAll('.day-card'));
   const target = cards.find((el) => el.dataset.date === today) ||

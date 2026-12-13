@@ -176,11 +176,18 @@
             <div class="settings-row">
               <span class="settings-label">Felület</span>
               <div class="segmented" role="group" aria-label="Felület verziója">
-                <a class="segmented-btn" href="./" aria-label="V1 felület">V1</a>
-                <a class="segmented-btn is-active" href="./v2.html" aria-current="page" aria-label="V2 felület, jelenlegi">V2</a>
+                <a class="segmented-btn" href="./" aria-label="Hagyományos felület">Hagyományos</a>
+                <a class="segmented-btn is-active" href="./v2.html" aria-current="page" aria-label="Modern felület, jelenlegi">Modern</a>
               </div>
             </div>
-            <p class="settings-note">A V2 kísérleti nézet. A V1 a megszokott heti kártyás felület.</p>
+            <div class="settings-group is-disabled" id="traditional-layout-group" aria-disabled="true">
+              <div class="settings-group-title">Hagyományos nézet beállításai</div>
+              <div class="segmented segmented-full" role="group" aria-label="Hagyományos nézet beállításai">
+                <button type="button" class="segmented-btn" data-v1-layout="week" aria-pressed="true" disabled>Heti</button>
+                <button type="button" class="segmented-btn" data-v1-layout="day" aria-pressed="false" disabled>Napi</button>
+              </div>
+            </div>
+            <p class="settings-note">A Modern nézet aktív, ezért a hagyományos heti/napi váltás nem elérhető.</p>
           </div>
         </div>
         <button id="logout-btn" class="btn ghost small icon-only" title="Kilépés" aria-label="Kilépés">

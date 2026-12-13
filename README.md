@@ -74,14 +74,17 @@ mezőből csak a választási betűt küldjük a `choose-meal` kérésben, tehá
 "Ebéd A" értékéből "A" lesz. Reggeli és vacsora esetén ez üres, és a kód ilyenkor
 "A"-t küld.
 
-## V2 felület
+## Modern felület
 
 A kísérleti, átdolgozott heti nézet a `/v2` címen érhető el
 (`https://ziplite.kecske.win/v2`). Ugyanaz az `app.js` és cache-logika fut,
 mint az éles nézetben. A `v2.html` `data-v2="1"` attribútuma kapcsolja be a
 fejléc alatti heti csíkot, az összecsukható napokat és a sorba tett lemondásikont.
-A topbar fogaskereke nyitja a beállításokat, ahol a V1/V2 felület egy sorban
-váltható. Az éles főoldalt ez nem érinti. A v2 `noindex`, így nem kerül a keresőbe.
+A topbar fogaskereke nyitja a beállításokat, ahol a Hagyományos és a Modern
+felület egy sorban váltható. A hagyományos nézetnél külön kapcsoló dönti el,
+hogy heti vagy napi bontásban jelenjen meg az étlap; ez a váltó Modern nézetben
+szürkítve jelenik meg, mert csak a hagyományos felületre vonatkozik. Az éles
+főoldalt ez nem érinti. A v2 `noindex`, így nem kerül a keresőbe.
 
 ## Fejlesztői demó API és fiók nélkül
 

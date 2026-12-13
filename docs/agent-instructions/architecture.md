@@ -23,7 +23,11 @@ Egyetlen statikus PWA (nincs build, nincs csomagkezelő): `index.html` + `styles
 ## Állapot & cache
 
 `state`: `diner, profile, diners, isParent, data, dataNext, months, weekOffset,
-weekRange, busy, refreshing, offline, autoScrolled, demo`.
+weekRange, dayIso, busy, refreshing, offline, autoScrolled, demo`.
+
+- A hagyományos (V1) felület nézete a `localStorage` `zm_v1_layout` kulcsában
+  tárolt `week` / `day` érték; a modern (V2) nézetben a váltó csak szürkítve
+  látszik. `isDayView()` dönti el, hogy a V1 heti vagy napi kártyát rajzol.
 
 - Induláskor cache-first: ha van token + `session` cache, a `restoreCachedSession({offline:false})`
   azonnal renderel a `loadCachedWeek()`-kel, majd a háttérben `startSession({keepActiveDiner:true})`

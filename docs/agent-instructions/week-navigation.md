@@ -6,6 +6,11 @@
   **megjelenítendő adatban** nincs étel (`dataHasMeals`) → `findMealWeek(offset, dir)`
   megkeresi az első ételes hetet (max 52 hét).
 - A nyilak a `navigateWeek(dir)`-en át hívják (dir = -1 / +1, `skipEmpty: true`).
+  Napi nézetben (`zm_v1_layout = day`) ugyanezek a nyilak és a swipe a
+  `navigateDay(dir)`-et hívják: a héten belül a következő/előző ételes napra
+  lépnek (a hétvégét/szünetet átugorva), a hét határán pedig a következő vagy
+  előző ételes hétre. A fejléc ilyenkor a napot mutatja (pl. „Hétfő” /
+  „2026.12.14”), a `state.dayIso` pedig a kirajzolt napot tartja.
 - Induláskor (bejelentkezés, étkezőváltás, „Mai nap”, online visszatérés, offline
   cache-ből való betöltés) is `skipEmpty: true, dir: 1` fut, hogy ha az aktuális hét
   üres (szünet), egyből a következő ételes hét jelenjen meg. A módosítás utáni

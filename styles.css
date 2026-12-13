@@ -463,6 +463,12 @@ input:focus { outline: none; border-color: var(--primary); box-shadow: 0 0 0 3px
   gap: 12px;
   align-items: start;
 }
+/* Napi nézet: egyetlen napkártya, középre igazítva. */
+.week-days.day-mode {
+  grid-template-columns: 1fr;
+  max-width: 780px;
+  margin: 0 auto;
+}
 @media (max-width: 420px) { .week-days { grid-template-columns: 1fr; } }
 
 /* Mobilon a két nyíl a képernyő szélén lebeg, függőlegesen középen, hogy
@@ -933,7 +939,7 @@ input:focus { outline: none; border-color: var(--primary); box-shadow: 0 0 0 3px
   top: calc(100% + 8px);
   right: 0;
   z-index: 40;
-  width: 248px;
+  width: 272px;
   max-width: calc(100vw - 24px);
   padding: 12px;
   background: var(--card);
@@ -959,7 +965,7 @@ input:focus { outline: none; border-color: var(--primary); box-shadow: 0 0 0 3px
   overflow: hidden;
 }
 .segmented-btn {
-  padding: 6px 14px;
+  padding: 6px 10px;
   font-size: .78rem;
   font-weight: 600;
   line-height: 1.2;
@@ -981,10 +987,32 @@ input:focus { outline: none; border-color: var(--primary); box-shadow: 0 0 0 3px
   color: var(--muted);
 }
 
+/* A hagyományos nézet heti/napi váltója: a V1/V2 kapcsoló alatt, teljes
+   szélességben. Modern nézetben (v2.html) szürkítve, nem kattinthatóan. */
+.settings-group {
+  margin-top: 12px;
+  padding-top: 12px;
+  border-top: 1px solid var(--line);
+}
+.settings-group-title {
+  margin-bottom: 8px;
+  font-size: .78rem;
+  font-weight: 600;
+  color: var(--text-strong);
+}
+.segmented-full { display: flex; }
+.segmented-full .segmented-btn { flex: 1 1 0; text-align: center; }
+.settings-group.is-disabled {
+  opacity: .45;
+  pointer-events: none;
+}
+.settings-group.is-disabled .settings-group-title { color: var(--muted); }
+.segmented-btn:disabled { cursor: default; }
+
 @media (max-width: 640px) {
   .topbar .btn.icon-only { width: 32px; height: 32px; }
   .topbar .btn.icon-only .btn-icon { width: 16px; height: 16px; }
-  .settings-menu { width: 236px; }
+  .settings-menu { width: 260px; }
 }
 
 /* Szülői fióknál mobilon három szöveges gomb is van a topbarban; ilyenkor
