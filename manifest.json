@@ -2,7 +2,7 @@
   "name": "ZiPMEAL Lite",
   "short_name": "ZiPMEAL",
   "description": "Nem hivatalos, offline is használható ZiPMEAL ebédválasztó",
-  "start_url": "./index.html",
+  "start_url": "./app.html",
   "scope": "./",
   "display": "standalone",
   "background_color": "#0f0f18",

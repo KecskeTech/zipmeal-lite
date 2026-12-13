@@ -1,8 +1,8 @@
 // ZiPMEAL Lite service worker – app shell cache + offline fallback.
 // Az API válaszokat szándékosan NEM cache-eljük itt: az étlapot az app
 // saját localStorage cache-ből jeleníti meg offline módban.
-const CACHE = 'zipmeal-lite-v61';
-const SHELL = ['./', './index.html', './v2.html', './styles.css', './v2.css', './app.js', './manifest.json', './icon.svg', './LICENSE', './robots.txt', './sitemap.xml', './zipmeal-bejelentkezes.html', './zipmeal-etlap.html', './zipmeal-zalaegerszeg.html', './zipmeal-kaposvar.html', './zipmeal-web.html'];
+const CACHE = 'zipmeal-lite-v62';
+const SHELL = ['./', './index.html', './app.html', './v2.html', './styles.css', './v2.css', './app.js', './manifest.json', './icon.svg', './LICENSE', './robots.txt', './sitemap.xml', './zipmeal-bejelentkezes.html', './zipmeal-etlap.html', './zipmeal-zalaegerszeg.html', './zipmeal-kaposvar.html', './zipmeal-web.html'];
 
 self.addEventListener('install', (e) => {
   e.waitUntil(
@@ -34,11 +34,11 @@ self.addEventListener('fetch', (e) => {
   // Csak a saját origin statikus fájljait kezeljük; az API-t hagyjuk online menni.
   if (url.origin !== self.location.origin) return;
 
-  // Navigáció: hálózat first, hiba esetén a cache-elt index.html (a v2
-  // útvonalon a v2.html, hogy offline is a kísérleti nézet jöjjön vissza).
+  // Navigáció: hálózat first, hiba esetén a cache-elt megfelelő shell.
   if (req.mode === 'navigate') {
     const isV2 = /\/v2(\.html|\/)?$/.test(url.pathname);
-    const fallback = isV2 ? './v2.html' : './index.html';
+    const isApp = /\/app(\.html|\/)?$/.test(url.pathname);
+    const fallback = isV2 ? './v2.html' : isApp ? './app.html' : './index.html';
     e.respondWith(
       fetch(req)
         .then((res) => { cachePut(req, res); return res; })

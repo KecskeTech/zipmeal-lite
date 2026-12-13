@@ -7,7 +7,9 @@ Az alkalmazás vibe codeolva van. A promptokat ember írja, minden mást az AI.
 
 ## Élő oldal
 
-https://ziplite.kecske.win/
+https://ziplite.kecske.win/ (landing)
+
+Alkalmazás: https://ziplite.kecske.win/app
 
 ## Funkciók
 

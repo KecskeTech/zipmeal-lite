@@ -1,7 +1,7 @@
 # Architektúra, állapot, cache
 
-Statikus PWA, nincs build. `index.html` + `styles.css` + `app.js` (vanilla JS,
-globális függvények) + `sw.js` + `manifest.json`. GitHub Pages, `CNAME`:
+Statikus PWA, nincs build. `index.html` landing (indexelhető), `app.html` maga az
+app (`noindex`), `styles.css` + `app.js` (vanilla JS, globális függvények) + `sw.js`. GitHub Pages, `CNAME`:
 `ziplite.kecske.win`.
 
 ## Fájlok
@@ -9,7 +9,8 @@ globális függvények) + `sw.js` + `manifest.json`. GitHub Pages, `CNAME`:
 | Fájl | Szerep |
 | --- | --- |
 | `app.js` | API, tokenek, heti/napi nézet, render, demó |
-| `index.html` | login, étkezőválasztó, fő nézet |
+| `index.html` | statikus landing, CTA az appra |
+| `app.html` | login, étkezőválasztó, fő nézet (`noindex`) |
 | `styles.css` | design tokenek (`:root`), világos téma `:root[data-theme="light"]` |
 | `zipmeal-*.html` | statikus SEO-aloldalak, nem appnézetek |
 | `sw.js` | app shell cache; API-t nem cache-el. HTML/CSS/JS változás → `CACHE` verzió |
