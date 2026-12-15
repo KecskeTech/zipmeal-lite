@@ -9,6 +9,7 @@ app (`noindex`), `styles.css` + `app.js` (vanilla JS, globális függvények) + 
 | Fájl | Szerep |
 | --- | --- |
 | `app.js` | API, tokenek, heti/napi nézet, render, demó |
+| `menu-parser.js` | AI nélküli menüparser: fogások (leves/főétel/köret/desszert/ital) |
 | `index.html` | statikus landing, CTA az appra |
 | `app.html` | login, étkezőválasztó, fő nézet (`noindex`) |
 | `styles.css` | design tokenek (`:root`), világos téma `:root[data-theme="light"]` |
@@ -20,8 +21,8 @@ app (`noindex`), `styles.css` + `app.js` (vanilla JS, globális függvények) + 
 ## Állapot & tárolás
 
 `state`: `diner, profile, diners, isParent, data, dataNext, months, weekOffset,
-weekRange, dayIso, busy, refreshing, offline, autoScrolled, lastMealWeek,
-stayPinned, demo`.
+weekRange, dayIso, busy, refreshing, offline, searchMode, autoScrolled,
+lastMealWeek, stayPinned, demo`.
 
 - Tokenek: `localStorage` `zm_access`, `zm_refresh`.
 - Téma: `zm_theme` (`dark` alap).

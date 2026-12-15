@@ -1,0 +1,86 @@
+[
+  {
+    "name": "limonádé + rántott sajt + köret + desszert",
+    "input": "Limonádé, Rántott sajt, rizs, tartár, gyümölcs",
+    "types": ["drink", "main", "side", "side", "dessert"],
+    "searchableText": "Rántott sajt, rizs, tartár, gyümölcs"
+  },
+  {
+    "name": "leves + főétel + köret + desszert",
+    "input": "Húsleves, Csirkepaprikás, nokedli, süti",
+    "types": ["soup", "main", "side", "dessert"],
+    "searchableText": "Húsleves, Csirkepaprikás, nokedli, süti"
+  },
+  {
+    "name": "tea + tészta",
+    "input": "Tea, sajtos tészta",
+    "types": ["drink", "main"],
+    "searchableText": "sajtos tészta"
+  },
+  {
+    "name": "tejfölös étel nem ital",
+    "input": "Tejfölös csirke, rizs",
+    "types": ["main", "side"],
+    "searchableText": "Tejfölös csirke, rizs"
+  },
+  {
+    "name": "gyümölcsleves nem gyümölcslé",
+    "input": "Gyümölcsleves, burgonyafőzelék, fasírt",
+    "types": ["soup", "main", "main"],
+    "searchableText": "Gyümölcsleves, burgonyafőzelék, fasírt"
+  },
+  {
+    "name": "csak leves",
+    "input": "Gulyásleves",
+    "types": ["soup"],
+    "searchableText": "Gulyásleves"
+  },
+  {
+    "name": "ismeretlen étel",
+    "input": "Ismeretlen étel",
+    "types": ["main"],
+    "searchableText": "Ismeretlen étel"
+  },
+  {
+    "name": "csak ital",
+    "input": "Limonádé",
+    "types": ["drink"],
+    "searchableText": ""
+  },
+  {
+    "name": "üres",
+    "input": "   ",
+    "types": [],
+    "searchableText": ""
+  },
+  {
+    "name": "gyümölcslé + rántott hús",
+    "input": "Gyümölcslé, rántott hús",
+    "types": ["drink", "main"],
+    "searchableText": "rántott hús"
+  },
+  {
+    "name": "sajtos tészta főétel",
+    "input": "Sajtos tészta",
+    "types": ["main"],
+    "searchableText": "Sajtos tészta"
+  },
+  {
+    "name": "túrós tészta főétel",
+    "input": "Túrós tészta",
+    "types": ["main"],
+    "searchableText": "Túrós tészta"
+  },
+  {
+    "name": "túrós gombóc desszert",
+    "input": "Túrós gombóc",
+    "types": ["dessert"],
+    "searchableText": "Túrós gombóc"
+  },
+  {
+    "name": "halászlé + rántott hal + rizs",
+    "input": "Halászlé, rántott hal, rizs",
+    "types": ["soup", "main", "side"],
+    "searchableText": "Halászlé, rántott hal, rizs"
+  }
+]

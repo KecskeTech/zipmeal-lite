@@ -76,6 +76,15 @@ mezőből csak a választási betűt küldjük a `choose-meal` kérésben, tehá
 "Ebéd A" értékéből "A" lesz. Reggeli és vacsora esetén ez üres, és a kód ilyenkor
 "A"-t küld.
 
+## Keresés mód
+
+A topbar nagyító gombja keresés módot kapcsol be. Ilyenkor a menü fogásai külön
+linkké válnak: a levesre, a második fogásra vagy a desszertre kattintva új lapon
+megnyílik a Google Képek keresés az adott fogásra. Az italok (limonádé, üdítő,
+tea, stb.) nem kereshetők, és a mód egy kattintás után automatikusan kikapcsol.
+A fogásokat AI nélküli, szótár alapú parser bontja (`menu-parser.js`); a `v2`
+nézetben keresés módban minden nap kinyílik.
+
 ## Modern felület
 
 A kísérleti, átdolgozott heti nézet a `/v2` címen érhető el

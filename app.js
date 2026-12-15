@@ -352,6 +352,7 @@ const state = {
   busy: false,
   refreshing: false, // induló háttér-frissítés a cache-elt étlap felett
   offline: false, // offline mód: becsült adatok, módosítás tiltva
+  searchMode: false, // a topbar search módban a fogások Google Képek linkek
   autoScrolled: false, // már az aznapi ebédre ugrottunk?
   lastMealWeek: null, // az utoljára megjelenített, étellel rendelkező hét offsetje
   stayPinned: false,  // üres időszak: az ételes héten maradunk (nem lépünk tovább)
@@ -915,6 +916,7 @@ function showView(name) {
   document.getElementById('main-view').hidden = name !== 'main';
   const seo = document.getElementById('seo-block');
   if (seo) seo.hidden = name !== 'login';
+  if (name !== 'main' && state.searchMode) setSearchMode(false, { render: false });
 }
 
 function setStatus(msg) {
@@ -938,11 +940,87 @@ function mealNameHtml(name) {
     .join(',<br>');
 }
 
+/* ---------- keresés mód ----------
+   A topbar search gombja egy ideiglenes módot kapcsol be: ilyenkor a
+   menükártyák fogásai Google Képek linkké válnak. Ital nem kereshető. */
+function searchUrl(text) {
+  return 'https://www.google.com/search?tbm=isch&hl=hu&q=' + encodeURIComponent(String(text || '').trim());
+}
+
+function mealSearchCourses(meal) {
+  const name = String(meal?.mealName || '').trim();
+  const parser = window.ZiPMEALMenu;
+  if (parser && typeof parser.parseMenu === 'function') {
+    try { return parser.parseMenu(name); } catch (_) { /* tartalék az alábbi */ }
+  }
+  const parts = name.split(',').map((part) => part.trim()).filter(Boolean);
+  return {
+    courses: parts.map((text) => ({ type: 'other', text, searchable: true })),
+    searchableText: parts.join(', '),
+  };
+}
+
+function courseSearchHtml(course) {
+  if (!course.searchable) {
+    return `<span class="course-disabled" title="Ital – nem kereshető">${esc(course.text)} <small>ital</small></span>`;
+  }
+  return `<a class="course-search" href="${esc(searchUrl(course.text))}"
+            target="_blank" rel="noopener noreferrer"
+            title="Keresés Google Képeken: ${esc(course.text)}">${esc(course.text)}</a>`;
+}
+
+function searchMealCard(day, group, meal) {
+  const allerg = allergeneNames(meal.allergenes, state.data?.allergenes);
+  const letter = mealVariant(meal.mealType);
+  const o = group.order;
+  const tag = mealDisplayType(group.key, meal.mealType);
+  const chosen = !!o?.menuMeal?.chosen && mealVariant(o.menuMeal.mealType) === letter;
+  const cancelled = !!o?.cancelDate;
+  const parsed = mealSearchCourses(meal);
+  const links = parsed.courses.map(courseSearchHtml).join('');
+  const fallback = parsed.searchableText || String(meal.mealName || '').trim();
+  const hasSearchable = parsed.courses.some((course) => course.searchable) ||
+    (!parsed.courses.length && !!fallback);
+  const body = links ||
+    (fallback
+      ? courseSearchHtml({ type: 'other', text: fallback, searchable: true })
+      : '<span class="course-disabled">Nincs kereshető fogás</span>');
+  return `
+    <div class="meal-choice search-card${chosen ? ' selected' : ''}${cancelled ? ' cancelled' : ''}"
+         data-day="${day.dateKey}" data-group="${group.key}">
+      <span class="meal-tag meal-tag-${group.key}">${esc(tag)}</span>
+      <div class="meal-name meal-courses">${body}${hasSearchable ? '' : '<span class="course-note">Nincs kereshető fogás</span>'}</div>
+      <div class="meal-meta">${meal.energy ? meal.energy + ' kcal' : ''}${allerg ? ' • ' + esc(allerg) : ''}</div>
+    </div>`;
+}
+
+function setSearchMode(on, { render = true } = {}) {
+  state.searchMode = !!on;
+  const btn = document.getElementById('search-mode-btn');
+  const banner = document.getElementById('search-banner');
+  if (btn) btn.setAttribute('aria-pressed', String(state.searchMode));
+  if (banner) banner.hidden = !state.searchMode;
+  document.body.classList.toggle('search-mode', state.searchMode);
+  if (state.searchMode && render) window.scrollTo({ top: 0, behavior: 'smooth' });
+  if (render) renderDays();
+}
+
+function initSearchMode() {
+  const btn = document.getElementById('search-mode-btn');
+  const cancel = document.getElementById('search-cancel');
+  if (btn) btn.addEventListener('click', () => setSearchMode(!state.searchMode));
+  if (cancel) cancel.addEventListener('click', () => setSearchMode(false));
+  document.addEventListener('keydown', (e) => {
+    if (e.key === 'Escape' && state.searchMode) setSearchMode(false);
+  });
+}
+
 /* Egy menükártya egy étkezés-csoporton belül (pl. "Ebéd A", "Reggeli").
    A `group.order` a csoport rendelése; ha nincs (pl. vacsorára nincs
    rendelés, csak menü), a kártya csak megjelenít, választani nem lehet. */
 function mealCard(day, group, meal) {
   if (!meal) return '';
+  if (state.searchMode) return searchMealCard(day, group, meal);
   const allerg = allergeneNames(meal.allergenes, state.data?.allergenes);
   const letter = mealVariant(meal.mealType);
   const o = group.order;
@@ -1227,7 +1305,7 @@ function renderV2DayCard(day, today, showMonth = true) {
   const isToday = day.iso === today;
   const past = day.iso < today;
   const st = v2DayStatus(day);
-  const expanded = expandedDays.has(day.iso);
+  const expanded = state.searchMode || expandedDays.has(day.iso);
   const cancelled = !!day.order?.cancelDate;
   const deadline = v2RowDeadline(day, past);
   const badgeText = past && st.cls === 'todo' ? 'Nem választott' : st.label;
@@ -2123,6 +2201,15 @@ function handleCancelAction(btn) {
 }
 
 DAYS_EL.addEventListener('click', (e) => {
+  // Search módban a fogás-linkek nyitják az új lapot; a kártya nem választ.
+  if (state.searchMode) {
+    if (e.target.closest('.course-search')) {
+      // Az alapértelmezett navigációt hagyjuk érvényesülni, utána kapcsolunk ki.
+      setTimeout(() => setSearchMode(false), 0);
+      return;
+    }
+    if (e.target.closest('.meal-choice')) return;
+  }
   // V2: nap kinyitása / összecsukása.
   const toggle = e.target.closest('[data-day-toggle]');
   if (toggle) {
@@ -2197,6 +2284,12 @@ function demoWeekRange(offset, withMeals) {
   const types = ['Ebéd A', 'Ebéd B'];
   if (state.demo?.breakfast) types.unshift('Reggeli');
   if (state.demo?.dinner) types.push('Vacsora');
+  const demoMeals = {
+    'Reggeli': 'Tea, Vajas kenyér, sajt',
+    'Ebéd A': 'Húsleves, Rántott csirke, rizs, sütemény',
+    'Ebéd B': 'Limonádé, Sajtos tészta, gyümölcs',
+    'Vacsora': 'Tej, Sajtos omlett, kenyér',
+  };
 
   const d = new Date(range.monday + 'T12:00:00');
   const end = new Date(range.sunday + 'T12:00:00');
@@ -2220,11 +2313,12 @@ function demoWeekRange(offset, withMeals) {
         const group = mealGroupOf(type);
         const variant = mealVariant(type);
         const label = mealDisplayType(group, type);
+        const mealName = demoMeals[type] || `${label} mintaétel`;
         menu.push({
           id: `demo-${key}-${type}`,
           mealDate,
           mealType: type,
-          mealName: `${label} mintaétel, ${key}`.trim(),
+          mealName,
           energy: String(600 + (n++ % 250)),
           allergenes: '1,7,12',
         });
@@ -2248,7 +2342,7 @@ function demoWeekRange(offset, withMeals) {
           menuMeal: {
             id: `demo-order-${key}-${type}`,
             mealDate,
-            mealName: `${label} mintaétel, ${key}`.trim(),
+            mealName,
             mealType: type,
             chosen: variant === 'A' || !variant,
           },
@@ -2340,6 +2434,8 @@ window.ZiPMEALLite = {
   if ('serviceWorker' in navigator) {
     navigator.serviceWorker.register('sw.js').catch(() => {});
   }
+
+  initSearchMode();
 
   window.addEventListener('offline', () => {
     setOffline(true);
