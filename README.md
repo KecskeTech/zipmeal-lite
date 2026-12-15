@@ -83,7 +83,8 @@ linkké válnak: a levesre, a második fogásra vagy a desszertre kattintva új 
 megnyílik a Google Képek keresés az adott fogásra. Az italok (limonádé, üdítő,
 tea, stb.) nem kereshetők, és a mód egy kattintás után automatikusan kikapcsol.
 A fogásokat AI nélküli, szótár alapú parser bontja (`menu-parser.js`); a `v2`
-nézetben keresés módban minden nap kinyílik.
+nézetben keresés módban minden nap kinyílik. A parser valós menümintákon is
+tesztelhető: `node tools/test-menu-parser.mjs` (a minta: `tools/menu-samples.json`).
 
 ## Modern felület
 

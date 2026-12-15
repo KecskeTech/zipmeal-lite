@@ -2,49 +2,76 @@
   {
     "name": "limonádé + rántott sajt + köret + desszert",
     "input": "Limonádé, Rántott sajt, rizs, tartár, gyümölcs",
-    "types": ["drink", "main", "side", "side", "dessert"],
+    "types": [
+      "drink",
+      "main",
+      "side",
+      "side",
+      "dessert"
+    ],
     "searchableText": "Rántott sajt, rizs, tartár, gyümölcs"
   },
   {
     "name": "leves + főétel + köret + desszert",
     "input": "Húsleves, Csirkepaprikás, nokedli, süti",
-    "types": ["soup", "main", "side", "dessert"],
+    "types": [
+      "soup",
+      "main",
+      "side",
+      "dessert"
+    ],
     "searchableText": "Húsleves, Csirkepaprikás, nokedli, süti"
   },
   {
     "name": "tea + tészta",
     "input": "Tea, sajtos tészta",
-    "types": ["drink", "main"],
+    "types": [
+      "drink",
+      "main"
+    ],
     "searchableText": "sajtos tészta"
   },
   {
     "name": "tejfölös étel nem ital",
     "input": "Tejfölös csirke, rizs",
-    "types": ["main", "side"],
+    "types": [
+      "main",
+      "side"
+    ],
     "searchableText": "Tejfölös csirke, rizs"
   },
   {
     "name": "gyümölcsleves nem gyümölcslé",
     "input": "Gyümölcsleves, burgonyafőzelék, fasírt",
-    "types": ["soup", "main", "main"],
+    "types": [
+      "soup",
+      "main",
+      "main"
+    ],
     "searchableText": "Gyümölcsleves, burgonyafőzelék, fasírt"
   },
   {
     "name": "csak leves",
     "input": "Gulyásleves",
-    "types": ["soup"],
+    "types": [
+      "soup"
+    ],
     "searchableText": "Gulyásleves"
   },
   {
     "name": "ismeretlen étel",
     "input": "Ismeretlen étel",
-    "types": ["main"],
+    "types": [
+      "main"
+    ],
     "searchableText": "Ismeretlen étel"
   },
   {
     "name": "csak ital",
     "input": "Limonádé",
-    "types": ["drink"],
+    "types": [
+      "drink"
+    ],
     "searchableText": ""
   },
   {
@@ -56,31 +83,154 @@
   {
     "name": "gyümölcslé + rántott hús",
     "input": "Gyümölcslé, rántott hús",
-    "types": ["drink", "main"],
+    "types": [
+      "drink",
+      "main"
+    ],
     "searchableText": "rántott hús"
   },
   {
     "name": "sajtos tészta főétel",
     "input": "Sajtos tészta",
-    "types": ["main"],
+    "types": [
+      "main"
+    ],
     "searchableText": "Sajtos tészta"
   },
   {
     "name": "túrós tészta főétel",
     "input": "Túrós tészta",
-    "types": ["main"],
+    "types": [
+      "main"
+    ],
     "searchableText": "Túrós tészta"
   },
   {
     "name": "túrós gombóc desszert",
     "input": "Túrós gombóc",
-    "types": ["dessert"],
+    "types": [
+      "dessert"
+    ],
     "searchableText": "Túrós gombóc"
   },
   {
     "name": "halászlé + rántott hal + rizs",
     "input": "Halászlé, rántott hal, rizs",
-    "types": ["soup", "main", "side"],
+    "types": [
+      "soup",
+      "main",
+      "side"
+    ],
     "searchableText": "Halászlé, rántott hal, rizs"
+  },
+  {
+    "name": "valós: levesbetét nem leves",
+    "input": "Zöldségkrémleves, Leves gyöngy, Csirkepörkölt, Galuska, Csemege uborka",
+    "types": [
+      "soup",
+      "side",
+      "main",
+      "side",
+      "side"
+    ],
+    "searchableText": "Zöldségkrémleves, Leves gyöngy, Csirkepörkölt, Galuska, Csemege uborka"
+  },
+  {
+    "name": "valós: karajból toldalék összevonása",
+    "input": "Daragaluska leves, Párolt sertésszelet, karajból, Gyümölcsmártás, Pirított dara",
+    "types": [
+      "soup",
+      "main",
+      "dessert",
+      "side"
+    ],
+    "searchableText": "Daragaluska leves, Párolt sertésszelet, karajból, Gyümölcsmártás, Pirított dara"
+  },
+  {
+    "name": "valós: kenyér köret, desszert",
+    "input": "Lencsegulyás sertéshússal, Fehér kenyér , Csokoládés gombóc",
+    "types": [
+      "soup",
+      "side",
+      "dessert"
+    ],
+    "searchableText": "Lencsegulyás sertéshússal, Fehér kenyér, Csokoládés gombóc"
+  },
+  {
+    "name": "valós: kenyérkocka + tea",
+    "input": "Zellerkrémleves, Pirított kenyérkocka, Pásztortarhonya sertéshússal, Házi vegyes saláta, Gyümölcstea",
+    "types": [
+      "soup",
+      "side",
+      "main",
+      "side",
+      "drink"
+    ],
+    "searchableText": "Zellerkrémleves, Pirított kenyérkocka, Pásztortarhonya sertéshússal, Házi vegyes saláta"
+  },
+  {
+    "name": "valós: hamisgulyás + nudli",
+    "input": "Hamisgulyás, Morzsás nudli, Gyümölcsöntet",
+    "types": [
+      "soup",
+      "main",
+      "dessert"
+    ],
+    "searchableText": "Hamisgulyás, Morzsás nudli, Gyümölcsöntet"
+  },
+  {
+    "name": "valós: aranygaluska + öntet",
+    "input": "Lebbencsleves, Aranygaluska, Vaníliás öntet, Alma",
+    "types": [
+      "soup",
+      "dessert",
+      "dessert",
+      "dessert"
+    ],
+    "searchableText": "Lebbencsleves, Aranygaluska, Vaníliás öntet, Alma"
+  },
+  {
+    "name": "valós: sajt szórat",
+    "input": "Bableves , Bolognai spagetti (bio tésztával), Sajt szórat",
+    "types": [
+      "soup",
+      "main",
+      "side"
+    ],
+    "searchableText": "Bableves, Bolognai spagetti (bio tésztával), Sajt szórat"
+  },
+  {
+    "name": "valós: túrós batyu",
+    "input": "Csirkeraguleves, Túrós batyu, Mandarin",
+    "types": [
+      "soup",
+      "dessert",
+      "dessert"
+    ],
+    "searchableText": "Csirkeraguleves, Túrós batyu, Mandarin"
+  },
+  {
+    "name": "valós: túrós gombóc + porcukor",
+    "input": "Tejfölös burgonyaleves, Túrótöltelékes gombóc, Porcukor szórat, Alma",
+    "types": [
+      "soup",
+      "dessert",
+      "dessert",
+      "dessert"
+    ],
+    "searchableText": "Tejfölös burgonyaleves, Túrótöltelékes gombóc, Porcukor szórat, Alma"
+  },
+  {
+    "name": "valós: párolt rizs köret",
+    "input": "Paradicsomleves, Natúr sertésszelet karajból, Pecsenyelé, Párolt rizs, Fűszeres karotta kukoricával, Limonádé",
+    "types": [
+      "soup",
+      "main",
+      "other",
+      "side",
+      "side",
+      "drink"
+    ],
+    "searchableText": "Paradicsomleves, Natúr sertésszelet karajból, Pecsenyelé, Párolt rizs, Fűszeres karotta kukoricával"
   }
 ]

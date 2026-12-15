@@ -16,26 +16,49 @@
 
   const SOUP = [
     'leves', 'kremleves', 'husleves', 'gulyasleves', 'zoldsegleves',
-    'gyumolcsleves', 'halaszle', 'hideg',
+    'gyumolcsleves', 'halaszle', 'hideg', 'gulyas', 'hamisgulyas',
   ];
   const MAIN = [
     'rantott', 'parolt', 'sult', 'fott', 'grillezett', 'rakott', 'toltott',
     'porkolt', 'paprikas', 'szelet', 'hus', 'hal', 'csirke', 'sertes', 'marha',
-    'pulyka', 'tofu', 'sajt', 'teszta', 'fozelek', 'fasirt',
+    'pulyka', 'tofu', 'sajt', 'teszta', 'fozelek', 'fasirt', 'spagetti',
+    'penne', 'fusilli', 'makaroni', 'nudli', 'metelt', 'csusza', 'pizza',
+    'rizseshus', 'gyros', 'vagdalt', 'tokany', 'ragu', 'brassoi', 'virsli',
+    'tojas', 'panirozott', 'pasztortarhonya', 'szekelykaposzta', 'chilis',
   ];
   const SIDE = [
     'rizs', 'burgonya', 'nokedli', 'galuska', 'koret', 'salata', 'zoldseg',
-    'tartar', 'savanyu',
+    'tartar', 'savanyu', 'kenyer', 'tarhonya', 'bulgur', 'rizibizi',
+    'kenyerkocka', 'coleslaw', 'uborka', 'remoulade', 'kukorica', 'karotta',
+    'dara', 'krokett',
+  ];
+  // Főétel-jelölők: ha van ilyen, a köret-szó ellenére is főétel.
+  const MAIN_STRONG = [
+    'hus', 'hal', 'csirke', 'sertes', 'marha', 'pulyka', 'tofu', 'sajt',
+    'teszta', 'fozelek', 'fasirt', 'spagetti', 'penne', 'fusilli', 'makaroni',
+    'nudli', 'metelt', 'csusza', 'pizza', 'rizseshus', 'gyros', 'vagdalt',
+    'tokany', 'ragu', 'brassoi', 'virsli', 'tojas', 'pasztortarhonya',
+    'szekelykaposzta', 'chilis', 'rakott', 'toltott', 'porkolt', 'paprikas',
+    'szelet', 'rantott', 'panirozott', 'grillezett',
   ];
   // Erős desszertjelölők: a főétel-előtt is desszertnek számítanak.
   const DESSERT_STRONG = [
-    'desszert', 'suti', 'torta', 'pite', 'puding', 'fagylalt', 'keksz',
-    'muffin', 'palacsinta', 'retes', 'sutemeny', 'edesseg',
+    'desszert', 'suti', 'torta', 'repatorta', 'pite', 'puding', 'fagylalt',
+    'keksz', 'muffin', 'palacsinta', 'retes', 'sutemeny', 'edesseg', 'guba',
+    'bukta', 'kalacs', 'batyu', 'aranygaluska', 'kokuszgolyo',
+    'gesztenyerud', 'szaloncukor',
   ];
   // Gyenge jelölők: csak akkor desszert, ha nincs főétel/side jelölő.
-  const DESSERT_WEAK = ['gyumolcs', 'turo'];
-  const DRINK_PARTS = ['limonade', 'udito', 'gyumolcsle', 'szorp', 'ital'];
+  const DESSERT_WEAK = [
+    'gyumolcs', 'turo', 'narancs', 'mandarin', 'banan', 'alma', 'szolo',
+    'szilva', 'meggy', 'cseresznye', 'eper', 'barack', 'gomboc', 'porcukor',
+    'gyumolcsmartas', 'meggymartas',
+  ];
+  const DRINK_PARTS = [
+    'limonade', 'udito', 'gyumolcsle', 'szorp', 'ital', 'gyumolcstea',
+  ];
   const DRINK_WORDS = ['tea', 'kave', 'viz', 'tej'];
+  const MERGE_QUALIFIERS = ['karajbol'];
 
   function fold(value) {
     return String(value == null ? '' : value)
@@ -67,22 +90,44 @@
     return hasWord(folded, DRINK_WORDS);
   }
 
+  function isSoupGarnish(folded) {
+    return folded === 'leves gyongy' || folded.includes('levesgyongy');
+  }
+
+  function isSideTopping(folded) {
+    return folded === 'sajt szorat';
+  }
+
   function classify(text, index, total) {
     const folded = fold(text);
     if (isDrink(text)) return 'drink';
+    // A „Leves gyöngy” levesbetét, nem leves; a „Sajt szórat” pedig feltét.
+    if (isSoupGarnish(folded) || isSideTopping(folded)) return 'side';
     if (includesAny(folded, SOUP)) return 'soup';
-    if (includesAny(folded, DESSERT_STRONG)) return 'dessert';
+    if (hasWord(folded, DESSERT_STRONG) || folded.includes('turo rudi')) return 'dessert';
+    // A „Párolt rizs”, „Főtt burgonya” köret, nem főétel, hiába főzési mód.
+    if (includesAny(folded, SIDE) && !includesAny(folded, MAIN_STRONG)) return 'side';
     if (includesAny(folded, MAIN)) return 'main';
     if (includesAny(folded, SIDE)) return 'side';
-    if (includesAny(folded, DESSERT_WEAK)) return 'dessert';
+    if (hasWord(folded, DESSERT_WEAK) || folded.includes('ontet')) return 'dessert';
     return 'other';
   }
 
   function splitCourses(mealName) {
-    return String(mealName == null ? '' : mealName)
+    const parts = String(mealName == null ? '' : mealName)
       .split(/[,;\n]|\s+\/\s+/)
       .map((part) => part.replace(/\s+/g, ' ').trim())
       .filter(Boolean);
+    // A „Párolt sertésszelet, karajból” típusú toldalékot az előző fogáshoz
+    // csatoljuk, ne legyen belőle külön kereshető „karajból” link.
+    return parts.reduce((out, part) => {
+      if (MERGE_QUALIFIERS.includes(fold(part)) && out.length) {
+        out[out.length - 1] += ', ' + part;
+      } else {
+        out.push(part);
+      }
+      return out;
+    }, []);
   }
 
   function parseMenu(mealName) {
@@ -92,11 +137,12 @@
       return { type, text, searchable: type !== 'drink' };
     });
 
-    // Ha nincs főétel, a leghosszabb nem leves/desszert/ital szegmens legyen az.
+    // Ha nincs főétel, a leghosszabb ismeretlen (other) szegmens legyen az.
+    // Köretet/desszertet nem minősítünk át főétellé.
     if (!courses.some((course) => course.type === 'main')) {
       let candidate = null;
       for (const course of courses) {
-        if (course.type === 'soup' || course.type === 'dessert' || course.type === 'drink') continue;
+        if (course.type !== 'other') continue;
         if (!candidate || course.text.length > candidate.text.length) candidate = course;
       }
       if (candidate) candidate.type = 'main';

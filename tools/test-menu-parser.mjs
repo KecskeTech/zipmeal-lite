@@ -8,6 +8,7 @@ const require = createRequire(import.meta.url);
 const { parseMenu } = require('../menu-parser.js');
 const here = dirname(fileURLToPath(import.meta.url));
 const fixtures = JSON.parse(readFileSync(join(here, 'menu-parser-fixtures.json'), 'utf8'));
+const samples = JSON.parse(readFileSync(join(here, 'menu-samples.json'), 'utf8'));
 
 let failed = 0;
 for (const fixture of fixtures) {
@@ -25,8 +26,16 @@ for (const fixture of fixtures) {
   }
 }
 
+for (const name of samples) {
+  const result = parseMenu(name);
+  if (!result.courses.length || result.courses.some((course) => !course.text)) {
+    failed++;
+    console.error('FAIL minta: ' + JSON.stringify(name));
+  }
+}
+
 if (failed) {
   console.error(`\n${failed} teszt sikertelen.`);
   process.exit(1);
 }
-console.log(`\n${fixtures.length} parser teszt sikeres.`);
+console.log(`\n${fixtures.length} parser teszt és ${samples.length} valós minta sikeres.`);
