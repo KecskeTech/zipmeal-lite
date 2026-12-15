@@ -52,7 +52,6 @@
   const DESSERT_WEAK = [
     'gyumolcs', 'turo', 'narancs', 'mandarin', 'banan', 'alma', 'szolo',
     'szilva', 'meggy', 'cseresznye', 'eper', 'barack', 'gomboc', 'porcukor',
-    'gyumolcsmartas', 'meggymartas',
   ];
   const DRINK_PARTS = [
     'limonade', 'udito', 'gyumolcsle', 'szorp', 'ital', 'gyumolcstea',
@@ -98,6 +97,10 @@
     return folded === 'sajt szorat';
   }
 
+  function isBreadName(folded) {
+    return folded.includes('kenyer') && !folded.includes('kenyerkocka');
+  }
+
   function classify(text, index, total) {
     const folded = fold(text);
     if (isDrink(text)) return 'drink';
@@ -130,6 +133,34 @@
     }, []);
   }
 
+  function buildSearchItems(courses) {
+    const items = [];
+    let i = 0;
+    while (i < courses.length) {
+      const course = courses[i];
+      if (course.type !== 'main') {
+        items.push({ type: course.type, text: course.text, searchable: course.searchable });
+        i += 1;
+        continue;
+      }
+      // A főételhez hozzávesszük a mögötte álló köreteket/feltéteket, de a
+      // kenyeret és a levesbetétet nem, és a desszertnél/italnál megállunk.
+      const texts = [course.text];
+      let j = i + 1;
+      while (j < courses.length) {
+        const next = courses[j];
+        if (next.type !== 'side' && next.type !== 'other') break;
+        const folded = fold(next.text);
+        if (isBreadName(folded) || isSoupGarnish(folded)) break;
+        texts.push(next.text);
+        j += 1;
+      }
+      items.push({ type: 'main', text: texts.join(', '), searchable: true });
+      i = j;
+    }
+    return items;
+  }
+
   function parseMenu(mealName) {
     const parts = splitCourses(mealName);
     const courses = parts.map((text, index) => {
@@ -150,6 +181,7 @@
 
     return {
       courses,
+      searchItems: buildSearchItems(courses),
       searchableText: courses
         .filter((course) => course.searchable)
         .map((course) => course.text)

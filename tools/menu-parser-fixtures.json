@@ -136,28 +136,37 @@
     "searchableText": "Zöldségkrémleves, Leves gyöngy, Csirkepörkölt, Galuska, Csemege uborka"
   },
   {
-    "name": "valós: karajból toldalék összevonása",
+    "name": "valós: sült hús + mártás + dara",
     "input": "Daragaluska leves, Párolt sertésszelet, karajból, Gyümölcsmártás, Pirított dara",
     "types": [
       "soup",
       "main",
-      "dessert",
+      "other",
       "side"
     ],
-    "searchableText": "Daragaluska leves, Párolt sertésszelet, karajból, Gyümölcsmártás, Pirított dara"
+    "searchableText": "Daragaluska leves, Párolt sertésszelet, karajból, Gyümölcsmártás, Pirított dara",
+    "searchTexts": [
+      "Daragaluska leves",
+      "Párolt sertésszelet, karajból, Gyümölcsmártás, Pirított dara"
+    ]
   },
   {
-    "name": "valós: kenyér köret, desszert",
+    "name": "valós: kenyér nincs a főételhez csomagolva",
     "input": "Lencsegulyás sertéshússal, Fehér kenyér , Csokoládés gombóc",
     "types": [
       "soup",
       "side",
       "dessert"
     ],
-    "searchableText": "Lencsegulyás sertéshússal, Fehér kenyér, Csokoládés gombóc"
+    "searchableText": "Lencsegulyás sertéshússal, Fehér kenyér, Csokoládés gombóc",
+    "searchTexts": [
+      "Lencsegulyás sertéshússal",
+      "Fehér kenyér",
+      "Csokoládés gombóc"
+    ]
   },
   {
-    "name": "valós: kenyérkocka + tea",
+    "name": "valós: főétel + saláta, tea nélkül",
     "input": "Zellerkrémleves, Pirított kenyérkocka, Pásztortarhonya sertéshússal, Házi vegyes saláta, Gyümölcstea",
     "types": [
       "soup",
@@ -166,7 +175,12 @@
       "side",
       "drink"
     ],
-    "searchableText": "Zellerkrémleves, Pirított kenyérkocka, Pásztortarhonya sertéshússal, Házi vegyes saláta"
+    "searchableText": "Zellerkrémleves, Pirított kenyérkocka, Pásztortarhonya sertéshússal, Házi vegyes saláta",
+    "searchTexts": [
+      "Zellerkrémleves",
+      "Pirított kenyérkocka",
+      "Pásztortarhonya sertéshússal, Házi vegyes saláta"
+    ]
   },
   {
     "name": "valós: hamisgulyás + nudli",
@@ -190,14 +204,18 @@
     "searchableText": "Lebbencsleves, Aranygaluska, Vaníliás öntet, Alma"
   },
   {
-    "name": "valós: sajt szórat",
+    "name": "valós: spagetti + sajt szórat",
     "input": "Bableves , Bolognai spagetti (bio tésztával), Sajt szórat",
     "types": [
       "soup",
       "main",
       "side"
     ],
-    "searchableText": "Bableves, Bolognai spagetti (bio tésztával), Sajt szórat"
+    "searchableText": "Bableves, Bolognai spagetti (bio tésztával), Sajt szórat",
+    "searchTexts": [
+      "Bableves",
+      "Bolognai spagetti (bio tésztával), Sajt szórat"
+    ]
   },
   {
     "name": "valós: túrós batyu",
@@ -232,5 +250,38 @@
       "drink"
     ],
     "searchableText": "Paradicsomleves, Natúr sertésszelet karajból, Pecsenyelé, Párolt rizs, Fűszeres karotta kukoricával"
+  },
+  {
+    "name": "valós: rántott sajt a köretekkel együtt",
+    "input": "Vöröslencse krémleves, Leves gyöngy, Rántott sajt, Petrezselymes rizs, Tartármártás, Gyümölcstea",
+    "types": [
+      "soup",
+      "side",
+      "main",
+      "side",
+      "side",
+      "drink"
+    ],
+    "searchableText": "Vöröslencse krémleves, Leves gyöngy, Rántott sajt, Petrezselymes rizs, Tartármártás",
+    "searchTexts": [
+      "Vöröslencse krémleves",
+      "Leves gyöngy",
+      "Rántott sajt, Petrezselymes rizs, Tartármártás"
+    ]
+  },
+  {
+    "name": "valós: panírozott hal + két köret",
+    "input": "Bableves , Panírozott halrúd, Párolt rizs, Színes vegyessaláta",
+    "types": [
+      "soup",
+      "main",
+      "side",
+      "side"
+    ],
+    "searchableText": "Bableves, Panírozott halrúd, Párolt rizs, Színes vegyessaláta",
+    "searchTexts": [
+      "Bableves",
+      "Panírozott halrúd, Párolt rizs, Színes vegyessaláta"
+    ]
   }
 ]

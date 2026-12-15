@@ -16,6 +16,9 @@ for (const fixture of fixtures) {
   try {
     assert.deepEqual(result.courses.map((course) => course.type), fixture.types);
     assert.equal(result.searchableText, fixture.searchableText);
+    if (fixture.searchTexts) {
+      assert.deepEqual(result.searchItems.filter((item) => item.searchable).map((item) => item.text), fixture.searchTexts);
+    }
     console.log('ok  ' + fixture.name);
   } catch (err) {
     failed++;

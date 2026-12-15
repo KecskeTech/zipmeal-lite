@@ -1,7 +1,7 @@
 // ZiPMEAL Lite service worker – app shell cache + offline fallback.
 // Az API válaszokat szándékosan NEM cache-eljük itt: az étlapot az app
 // saját localStorage cache-ből jeleníti meg offline módban.
-const CACHE = 'zipmeal-lite-v64';
+const CACHE = 'zipmeal-lite-v65';
 const SHELL = ['./', './index.html', './app.html', './v2.html', './styles.css', './v2.css', './menu-parser.js', './app.js', './manifest.json', './icon.svg', './LICENSE', './robots.txt', './sitemap.xml', './zipmeal-bejelentkezes.html', './zipmeal-etlap.html', './zipmeal-zalaegerszeg.html', './zipmeal-kaposvar.html', './zipmeal-web.html'];
 
 self.addEventListener('install', (e) => {

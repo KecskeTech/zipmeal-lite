@@ -977,10 +977,11 @@ function searchMealCard(day, group, meal) {
   const chosen = !!o?.menuMeal?.chosen && mealVariant(o.menuMeal.mealType) === letter;
   const cancelled = !!o?.cancelDate;
   const parsed = mealSearchCourses(meal);
-  const links = parsed.courses.map(courseSearchHtml).join('');
+  const items = parsed.searchItems || parsed.courses;
+  const links = items.map(courseSearchHtml).join('');
   const fallback = parsed.searchableText || String(meal.mealName || '').trim();
-  const hasSearchable = parsed.courses.some((course) => course.searchable) ||
-    (!parsed.courses.length && !!fallback);
+  const hasSearchable = items.some((course) => course.searchable) ||
+    (!items.length && !!fallback);
   const body = links ||
     (fallback
       ? courseSearchHtml({ type: 'other', text: fallback, searchable: true })

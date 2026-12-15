@@ -80,7 +80,10 @@ mezőből csak a választási betűt küldjük a `choose-meal` kérésben, tehá
 
 A topbar nagyító gombja keresés módot kapcsol be. Ilyenkor a menü fogásai külön
 linkké válnak: a levesre, a második fogásra vagy a desszertre kattintva új lapon
-megnyílik a Google Képek keresés az adott fogásra. Az italok (limonádé, üdítő,
+megnyílik a Google Képek keresés az adott fogásra. A főétel a köretekkel és
+feltétekkel együtt, vesszővel elválasztva kerül a keresésbe (pl. „Rántott sajt,
+Petrezselymes rizs, Tartármártás”); a kenyér és a levesbetét nem kerül a
+főétel-keresésbe. Az italok (limonádé, üdítő,
 tea, stb.) nem kereshetők, és a mód egy kattintás után automatikusan kikapcsol.
 A fogásokat AI nélküli, szótár alapú parser bontja (`menu-parser.js`); a `v2`
 nézetben keresés módban minden nap kinyílik. A parser valós menümintákon is
