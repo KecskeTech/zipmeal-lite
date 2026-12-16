@@ -22,8 +22,6 @@ Alkalmazás: https://ziplite.kecske.win/app
 - Reggeli, ebéd és vacsora. Az orders válasz `mealDict` mezője alapján a napkártya
   minden olyan étkezést megjelenít, amelyre az adott napon van menü.
 - Étel kiválasztása, lemondása és a lemondás visszavonása.
-- A választási (`selectMenuDeadline`) és lemondási (`cancelDeadline`) határidő külön
-  jelenik meg. A lejárt határidő után az érintett gombok szürkék és letiltottak.
 - Kiírja, hogy mikor csippantottad le az ebéd kártyádat. Az adat az
   orders válasz `consumedDate` mezőjéből jön, ugyanúgy, ahogy az eredeti kliensnél.
 - Cache-elt indulás. Ha korábban már be voltál jelentkezve, az app a mentett
@@ -33,9 +31,7 @@ Alkalmazás: https://ziplite.kecske.win/app
 - Sötét téma az alapértelmezett. A jobb alsó sarokban lévő gombbal állítható világosra.
 - Telepíthető PWA.
 - Modern felület: kísérleti `/v2` nézet heti csíkkal, összecsukható napokkal és sorba tett lemondásikonnal; a beállításokban váltható.
-- Offline a korábban betöltött étlap és a választások láthatók; módosítás offline
-  nem lehetséges. A service worker az app shellt, az étlapot pedig a `localStorage`
-  cache-eli.
+- A korábban betöltött étlap, illetve korábban kiválasztott ételek láthatóak **offline** is, módosítani nyilván nem lehet őket ilyenkor.
 - Keresés mód: a topbar nagyító gombjára a menü fogásai külön Google Képes
   linkké válnak. A levesre, a második fogásra vagy a desszertre kattintva új lapon
   nyílik a keresés. A főétel a köretekkel és feltétekkel együtt, vesszővel
