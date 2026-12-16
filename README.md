@@ -32,9 +32,7 @@ Alkalmazás: https://ziplite.kecske.win/app
 - Szülői fióknál belépés után kiválasztható a gyermek, és később is váltható.
 - Sötét téma az alapértelmezett. A jobb alsó sarokban lévő gombbal állítható világosra.
 - Telepíthető PWA.
-- Modern felület: kísérleti `/v2` nézet fejléc alatti heti csíkkal, összecsukható
-  napokkal és sorba tett lemondásikonnal; a topbar beállításaiban váltható a
-  Hagyományos és a Modern felület. A v2 `noindex`.
+- Modern felület: kísérleti `/v2` nézet heti csíkkal, összecsukható napokkal és sorba tett lemondásikonnal; a beállításokban váltható.
 - Offline a korábban betöltött étlap és a választások láthatók; módosítás offline
   nem lehetséges. A service worker az app shellt, az étlapot pedig a `localStorage`
   cache-eli.
@@ -133,17 +131,6 @@ ZiPMEALLite.clearDemo() // vissza a login képernyőre
 
 A demó minden harmadik hetet üresnek jelöl, így a nyilakkal való átugrás is
 kipróbálható.
-
-## Helyi futtatás
-
-A `file://` megnyitás nem működik az API CORS- és hálózati viselkedése miatt.
-Indíts statikus szervert:
-
-```powershell
-python -m http.server -d . 8000
-```
-
-Utána nyisd meg a http://localhost:8000 címet.
 
 ## Vibe coding
 
