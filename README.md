@@ -17,9 +17,6 @@ Alkalmazás: https://ziplite.kecske.win/app
 - Bejelentkezés ZiPMEAL-fiókkal. A jelszó kizárólag a ZiPMEAL szervereire megy, a
   bejelentkezés csak a saját eszközön, a böngésző tárolójában marad meg. Erre a
   login képernyő alján egy rövid figyelmeztetés is felhívja a figyelmet.
-- Havi étlap lekérdezése egy hétre bontva. A felső nyilakkal hétre előre és hátra
-  lehet lépni, a hónaphatáron átnyúló heteket is kezeli. Minden hét sorszámot és
-  dátumtartományt kap.
 - Minden betöltéskor a mai napra ugrik (nem úgy mint az eredeti zipmeal)
 - Az étel nélküli hetek át vannak ugorva
 - Reggeli, ebéd és vacsora. Az orders válasz `mealDict` mezője alapján a napkártya
@@ -33,9 +30,11 @@ Alkalmazás: https://ziplite.kecske.win/app
   étlapot azonnal megjeleníti, és a háttérben frissít. A "Frissítés…" jelzés alul látszik.
   Ha közben változott a menü, automatikusan az új étlap jelenik meg.
 - Szülői fióknál belépés után kiválasztható a gyermek, és később is váltható.
-- Sötét téma alapértelmezésként. A jobb alsó sarokban lévő gombbal világosra
-  váltható, és a választás megmarad a böngészőben.
+- Sötét téma az alapértelmezett. A jobb alsó sarokban lévő gombbal állítható világosra.
 - Telepíthető PWA.
+- Modern felület: kísérleti `/v2` nézet fejléc alatti heti csíkkal, összecsukható
+  napokkal és sorba tett lemondásikonnal; a topbar beállításaiban váltható a
+  Hagyományos és a Modern felület. A v2 `noindex`.
 - Offline a korábban betöltött étlap és a választások láthatók; módosítás offline
   nem lehetséges. A service worker az app shellt, az étlapot pedig a `localStorage`
   cache-eli.
@@ -48,35 +47,20 @@ Alkalmazás: https://ziplite.kecske.win/app
   minden nap kinyílik. A parser valós menümintákon is tesztelhető:
   `node tools/test-menu-parser.mjs` (a minta: `tools/menu-samples.json`).
 - AI (csak Docker/self-host): külön kapcsolható LLM parser fallback és AI
-  ételválasztás. A publikus GitHub Pages buildben egyik sem érhető el.
+  ételválasztás. Az AI funkciók **csak a dockeres változatban érhetőek el**, a
+  nyilvánoson nem.
 
 ## Telepítés
 
 Bejelentkezés után az oldal tetején található letöltés gombbal
 lehet letölteni az alkalmazást.
 
-## Étkezés-típusok
-
-Az orders válasz `mealDict` mezője képezi le a `mealType`-ot étkezésre:
-
-```json
-{ "Reggeli": "breakfast", "Ebéd": "lunch", "Ebéd A": "lunch",
-  "Ebéd B": "lunch", "Vacsora": "dinner" }
-```
-
-A napkártyán a blokkok sorrendje reggeli, ebéd, vacsora. Egy blokk csak akkor
-jelenik meg, ha az adott napra van hozzá menü vagy rendelés az orders válaszban,
-így a reggeli és vacsora nélküli napokon a kártya csak az ebédet mutatja. A `menu`
-mezőből csak a választási betűt küldjük a `choose-meal` kérésben, tehát a `mealType`
-"Ebéd A" értékéből "A" lesz. Reggeli és vacsora esetén ez üres, és a kód ilyenkor
-"A"-t küld.
-
 ## Docker / self-host és AI
 
-A publikus GitHub Pages buildben **nincs** AI: az `ai-config.js` minden AI flaget
-kikapcsol, és nincs `/api/ai/*` végpont. A Dockeres (self-host) változatban a
-`server.mjs` szolgálja ki a statikus appot és az AI proxyt. A provider kulcs és az
-AI jelszó csak szerveroldalon, env változóban van.
+Az AI funkciók **csak a dockeres változatban érhetőek el**, a nyilvánoson nem.
+A Dockeres (self-host) változatban a `server.mjs` szolgálja ki a statikus appot
+és az AI proxyt. A provider kulcs és az AI jelszó csak szerveroldalon, env
+változóban van.
 
 Az AI két, egymástól függetlenül kapcsolható funkció:
 
@@ -98,8 +82,6 @@ beírja a beállításokban; a szerver rövid élettartamú, HttpOnly session co
 A jelszó nem kerül localStorage-ba, és a Zipmeal access token soha nem megy a Lite
 szerverre. Ha bármelyik AI funkció be van kapcsolva, de az `AI_ACCESS_PASSWORD`
 hiányzik, az AI fail closed módon kikapcsol.
-
-Képgenerálás nincs a ZiPMEAL Lite-ban.
 
 ```bash
 cp .env.example .env
@@ -137,18 +119,6 @@ tesztekhez:
 ```bash
 node tools/test-server-ai.mjs
 ```
-
-## Modern felület
-
-A kísérleti, átdolgozott heti nézet a `/v2` címen érhető el
-(`https://ziplite.kecske.win/v2`). Ugyanaz az `app.js` és cache-logika fut,
-mint az éles nézetben. A `v2.html` `data-v2="1"` attribútuma kapcsolja be a
-fejléc alatti heti csíkot, az összecsukható napokat és a sorba tett lemondásikont.
-A topbar fogaskereke nyitja a beállításokat, ahol a Hagyományos és a Modern
-felület egy sorban váltható. A hagyományos nézetnél külön kapcsoló dönti el,
-hogy heti vagy napi bontásban jelenjen meg az étlap; ez a váltó Modern nézetben
-szürkítve jelenik meg, mert csak a hagyományos felületre vonatkozik. Az éles
-főoldalt ez nem érinti. A v2 `noindex`, így nem kerül a keresőbe.
 
 ## Fejlesztői demó API és fiók nélkül
 
