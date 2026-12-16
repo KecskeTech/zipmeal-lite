@@ -89,6 +89,41 @@ A fogásokat AI nélküli, szótár alapú parser bontja (`menu-parser.js`); a `
 nézetben keresés módban minden nap kinyílik. A parser valós menümintákon is
 tesztelhető: `node tools/test-menu-parser.mjs` (a minta: `tools/menu-samples.json`).
 
+## Docker / self-host és LLM parser fallback
+
+A publikus GitHub Pages buildben **nincs** LLM fallback: az `ai-config.js`
+`parserFallback: false`, és nincs `/api/ai/parse` végpont. A Dockeres
+(self-host) változatban a `server.mjs` szolgálja ki a statikus appot és az AI
+proxyt; a kulcs csak szerveroldalon, env változóban van.
+
+A basic `menu-parser.js` az elsődleges. Csak azokat a menüneveket küldi el az
+LLM-nek, amelyekben a basic parser `other` szegmenst talált; egy hónapra
+jellemzően egyetlen batch-kérés megy ki. A választ szigorú JSON-séma és
+szöveg-egyezés ellenőrzi, majd localStorage-ba cache-elődik
+(`zm_ai_parse_v1`). Hiba, hiányzó kulcs vagy offline esetén marad a
+szabályparser.
+
+```bash
+cp .env.example .env
+# .env: AI_BASE_URL, AI_API_KEY, AI_MODEL
+docker compose up -d --build
+# vagy GHCR image:
+docker run -d -p 8080:8080 --env-file .env ghcr.io/kecsketech/zipmeal-lite:latest
+```
+
+Fontosabb env változók:
+
+| Változó | Leírás |
+| --- | --- |
+| `AI_BASE_URL` | OpenAI-kompatibilis base URL (OpenRouter: `https://openrouter.ai/api/v1`) |
+| `AI_API_KEY` | szerveroldali kulcs; soha ne kerüljön a repóba |
+| `AI_MODEL` | kötelező a fallbackhez; nincs beégetett `openrouter/auto` |
+| `AI_MAX_MENUS`, `AI_MAX_TOKENS`, `AI_TIMEOUT_MS` | limitek |
+
+A `.env` gitignore-olt; a `.env.example` csak placeholder. Publikus hoston a
+proxyt ne tedd ki védelem nélkül: a `server.mjs` rate limitet ad, de a
+publikus instance-hez külön auth/Cloudflare Tunnel kell.
+
 ## Modern felület
 
 A kísérleti, átdolgozott heti nézet a `/v2` címen érhető el

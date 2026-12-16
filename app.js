@@ -949,6 +949,11 @@ function searchUrl(text) {
 
 function mealSearchCourses(meal) {
   const name = String(meal?.mealName || '').trim();
+  const ai = window.ZiPMEALAI;
+  if (ai && typeof ai.getMenu === 'function') {
+    const cached = ai.getMenu(name);
+    if (cached) return cached;
+  }
   const parser = window.ZiPMEALMenu;
   if (parser && typeof parser.parseMenu === 'function') {
     try { return parser.parseMenu(name); } catch (_) { /* tartalék az alábbi */ }
@@ -1004,6 +1009,28 @@ function setSearchMode(on, { render = true } = {}) {
   document.body.classList.toggle('search-mode', state.searchMode);
   if (state.searchMode && render) window.scrollTo({ top: 0, behavior: 'smooth' });
   if (render) renderDays();
+}
+
+/* Docker/self-host módban a basic parser által nem ismert menüket egy
+   hónapra csoportosítva küldi el az LLM fallbacknek. Publikus oldalon az
+   ai-config.js parserFallback=false, így ez a függvény azonnal visszatér. */
+async function maybeParseMonthsWithAI(monthKeys) {
+  const ai = window.ZiPMEALAI;
+  if (!ai || !ai.enabled()) return;
+  const names = [];
+  for (const key of monthKeys || []) {
+    const payload = state.months[key];
+    for (const chunk of [payload?.data, payload?.dataNext]) {
+      for (const meal of chunk?.menu || []) {
+        if (meal && typeof meal.mealName === 'string' && meal.mealName.trim()) {
+          names.push(meal.mealName);
+        }
+      }
+    }
+  }
+  if (!names.length) return;
+  const changed = await ai.ensureParsed(names);
+  if (changed && state.searchMode && state.data) renderDays();
 }
 
 function initSearchMode() {
@@ -1849,6 +1876,7 @@ async function loadWeek(offset, force = false, { skipEmpty = false, dir = 0, sil
   renderDays();
   setStatus(lastErr ? 'Figyelem: ehhez a hétre csak részleges adat érhető el.' : '');
   prefetchNeighborWeeks(offset);
+  maybeParseMonthsWithAI(months).catch(() => {});
 }
 
 async function withBusy(fn) {

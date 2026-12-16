@@ -10,6 +10,10 @@ app (`noindex`), `styles.css` + `app.js` (vanilla JS, globális függvények) + 
 | --- | --- |
 | `app.js` | API, tokenek, heti/napi nézet, render, demó |
 | `menu-parser.js` | AI nélküli menüparser: fogások (leves/főétel/köret/desszert/ital) |
+| `llm-parser.js` | Docker-only LLM fallback kliens: csak `other` menük batch-kérése + cache |
+| `ai-config.js` | AI flagek; publikuson `parserFallback:false`, a Docker szerver dinamikusan írja |
+| `server.mjs` | Docker/self-host: statikus kiszolgálás, `/ai-config.js`, `/api/ai/parse` proxy |
+| `Dockerfile`, `docker-compose.yml`, `.env.example` | self-host image, compose, env minta |
 | `index.html` | statikus landing, CTA az appra |
 | `app.html` | login, étkezőválasztó, fő nézet (`noindex`) |
 | `styles.css` | design tokenek (`:root`), világos téma `:root[data-theme="light"]` |
@@ -32,6 +36,7 @@ lastMealWeek, stayPinned, demo`.
 - Indulás: token + session esetén `restoreCachedSession()` azonnal renderel
   `loadCachedWeek()`-kel, háttérben `startSession({keepActiveDiner:true})` frissít.
 - `logout()` tokeneket és cache-et töröl, login nézetre vált.
+- LLM parser cache: `zm_ai_parse_v1`; kulcs `promptVerzió|modell|menünév`. Csak Dockerben aktív.
 
 ## Deploy
 

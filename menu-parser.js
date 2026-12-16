@@ -189,5 +189,5 @@
     };
   }
 
-  return { parseMenu };
+  return { parseMenu, buildSearchItems };
 });

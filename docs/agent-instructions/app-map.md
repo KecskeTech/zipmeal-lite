@@ -7,6 +7,7 @@ Célzott olvasáshoz. Sor helyett függvény/szekció; a sorokat `tools/map.sh` 
 | Téma, tokenek, cache | `applyTheme`/`initTheme`, `store`, `cache`, `sessionCache` |
 | Beállítások, V1/V2, heti/napi | `initSettingsMenu`, `syncLayoutSetting`, `initLayoutSetting`, `v1Layout`, `isDayView` |
 | Keresés mód, parser | `setSearchMode`, `initSearchMode`, `searchMealCard`, `mealSearchCourses`, `menu-parser.js` |
+| LLM fallback | `maybeParseMonthsWithAI`, `mealSearchCourses` cache-ág, `llm-parser.js` |
 | Állapot, dátumok | `state`, `weekRangeForOffset`, `dayIso`, `dayKey`, `dayInfo`, `weekInfo` |
 | API, hónap betöltés | `api`, `fetchMonth`, `ensureMonthPayload`, `mergeWeekData`, `loadWeek`, `payloadsForWeek`, `findMealWeek` |
 | Render V1 | `renderDays`, `renderDayCard`, `mealGroupBlock`, `mealCard`, `dayBadge`, `deadlineChips` |

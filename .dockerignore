@@ -1,0 +1,13 @@
+.git
+.github
+.gitignore
+.env
+.env.*
+!.env.example
+.vscode
+node_modules
+docs
+tools
+*.log
+Thumbs.db
+.DS_Store
