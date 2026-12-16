@@ -53,49 +53,58 @@ Alkalmazás: https://ziplite.kecske.win/app
 Bejelentkezés után az oldal tetején található letöltés gombbal
 lehet letölteni az alkalmazást.
 
-## Docker / self-host és AI
+## Self Host, AI Funkciók
 
-Az AI funkciók **csak a dockeres változatban érhetőek el**, a nyilvánoson nem.
-A Dockeres (self-host) változatban a `server.mjs` szolgálja ki a statikus appot
-és az AI proxyt. A provider kulcs és az AI jelszó csak szerveroldalon, env
-változóban van.
+Az AI funkciók **csak a Docker/self-host változatban** érhetőek el, a nyilvános
+oldalon nem. A `server.mjs` szolgálja ki a statikus appot és az AI proxyt; a
+provider kulcs és az AI jelszó csak szerveroldalon, envben van.
 
-Az AI két, egymástól függetlenül kapcsolható funkció:
+- **LLM parser fallback** (`AI_PARSER_ENABLED`): a `menu-parser.js` az elsődleges;
+  csak a `other` szegmenst tartalmazó menüneveket küldi az LLM-nek, általában
+  havonta egy batch-ben. Az eredményt JSON- és szöveg-ellenőrzés után a
+  `zm_ai_parse_v1` cache tárolja; hiba vagy offline esetén marad a szabályparser.
+- **AI ételválasztás** (`AI_SELECT_ENABLED`): max. 31 napra javasol, az elmúlt
+  90 nap ebédjei alapján. Elsődlegesen ebédet választ; reggelit/vacsorát csak több
+  menü esetén. A javaslatot naponként át kell nézni, és csak a jóváhagyott napok
+  kerülnek be. Nincs automatikus hétalkalmazás.
 
-- **LLM parser fallback** (`AI_PARSER_ENABLED`): a basic `menu-parser.js` az
-  elsődleges. Csak azokat a menüneveket küldi el az LLM-nek, amelyekben a basic
-  parser `other` szegmenst talált; egy hónapra jellemzően egyetlen batch-kérés
-  megy ki. A választ szigorú JSON-séma és szöveg-egyezés ellenőrzi, majd
-  localStorage-ba cache-elődik (`zm_ai_parse_v1`). Hiba, hiányzó kulcs vagy
-  offline esetén marad a szabályparser.
-- **AI ételválasztás** (`AI_SELECT_ENABLED`): a felhasználó kérése alapján a
-  következő legfeljebb 31 naphoz javasol ételt. Az előzmény az elmúlt 90 nap
-  kiválasztott ebédje. Elsődlegesen ebédet választ; reggelit/vacsorát csak akkor,
-  ha arra több menü van. A javaslatot naponként át kell nézni, másik étel is
-  választható, és csak a jóváhagyott napok kerülnek kiválasztásra. Nincs egész
-  hetes automatikus alkalmazás.
-
-Az AI végpontok `AI_ACCESS_PASSWORD`-del védettek. A jelszót a felhasználó egyszer
-beírja a beállításokban; a szerver rövid élettartamú, HttpOnly session cookie-t ad.
-A jelszó nem kerül localStorage-ba, és a Zipmeal access token soha nem megy a Lite
-szerverre. Ha bármelyik AI funkció be van kapcsolva, de az `AI_ACCESS_PASSWORD`
-hiányzik, az AI fail closed módon kikapcsol.
+Az AI végpontokat `AI_ACCESS_PASSWORD` védi: a jelszóból rövid élettartamú,
+HttpOnly session cookie lesz, nem kerül localStorage-ba. A Zipmeal token nem megy
+a Lite szerverre. Ha az AI aktív, de a jelszó hiányzik, fail closed.
 
 ```bash
 cp .env.example .env
-# .env: AI_BASE_URL, AI_API_KEY, AI_ACCESS_PASSWORD,
-#       AI_PARSER_ENABLED / AI_PARSER_MODEL,
-#       AI_SELECT_ENABLED / AI_SELECT_MODEL
 docker compose up -d --build
 # vagy GHCR image:
 docker run -d -p 8080:8080 --env-file .env ghcr.io/kecsketech/zipmeal-lite:latest
+```
+
+`docker-compose.yml`:
+
+```yaml
+services:
+  zipmeal-lite:
+    build: .
+    image: ghcr.io/kecsketech/zipmeal-lite:latest
+    ports:
+      - "8080:8080"
+    env_file:
+      - .env
+    restart: unless-stopped
+    read_only: true
+    tmpfs:
+      - /tmp
+    cap_drop:
+      - ALL
+    security_opt:
+      - no-new-privileges:true
 ```
 
 Fontosabb env változók:
 
 | Változó | Leírás |
 | --- | --- |
-| `AI_BASE_URL` | OpenAI-kompatibilis base URL (OpenRouter: `https://openrouter.ai/api/v1`) |
+| `AI_BASE_URL` | OpenAI-kompatibilis base URL (pl. Google AI Studio: `https://generativelanguage.googleapis.com/v1beta/openai`) |
 | `AI_API_KEY` | szerveroldali kulcs; soha ne kerüljön a repóba |
 | `AI_ACCESS_PASSWORD` | AI belépési jelszó; ebből lesz a HttpOnly session cookie |
 | `AI_PARSER_ENABLED` | `true` → LLM parser fallback be |
