@@ -4,6 +4,8 @@
  * menüneveket küldi el a szerveroldali /api/ai/parse végpontnak, amelyekben a
  * basic parser `other` szegmenst talált. Egy hónapra jellemzően egyetlen
  * batch-kérés megy ki; az eredményt localStorage-ban cache-eljük.
+ *
+ * A végpont AI_ACCESS_PASSWORD-del védett: session nélkül ez a modul nem hív.
  */
 (function (root) {
   'use strict';
@@ -20,11 +22,17 @@
   }
 
   function enabled() {
-    return !!(config().parserFallback && typeof root.fetch === 'function');
+    const c = config();
+    return !!(c.parserFallback && typeof root.fetch === 'function' &&
+      (!c.authRequired || c.authenticated));
+  }
+
+  function modelName() {
+    return String(config().parserModel || config().model || '');
   }
 
   function cacheKey(menu) {
-    return PROMPT_VERSION + '|' + String(config().model || '') + '|' + menu;
+    return PROMPT_VERSION + '|' + modelName() + '|' + menu;
   }
 
   function normalizeText(value) {
@@ -97,11 +105,19 @@
   }
 
   async function requestBatch(menus) {
-    const res = await root.fetch(config().endpoint || '/api/ai/parse', {
+    const c = config();
+    const res = await root.fetch(c.parserEndpoint || '/api/ai/parse', {
       method: 'POST',
+      credentials: 'same-origin',
       headers: { 'Content-Type': 'application/json' },
       body: JSON.stringify({ menus }),
     });
+    if (res.status === 401) {
+      c.authenticated = false;
+      const err = new Error('AI jelszó szükséges.');
+      err.aiAuthRequired = true;
+      throw err;
+    }
     if (!res.ok) throw new Error('AI parse HTTP ' + res.status);
     const data = await res.json();
     const items = Array.isArray(data && data.items) ? data.items : [];
@@ -158,11 +174,16 @@
     try { root.localStorage && root.localStorage.removeItem(CACHE_KEY); } catch (_) { /* ignore */ }
   }
 
+  function resetFailures() {
+    failedBatches.clear();
+  }
+
   root.ZiPMEALAI = {
     enabled,
     ensureParsed,
     getMenu,
     clearCache,
+    resetFailures,
     // teszteléshez / hibakereséshez
     _debug: { normalizeText, validCourses, cacheKey, PROMPT_VERSION },
   };

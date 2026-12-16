@@ -318,6 +318,9 @@ async function refreshTokens() {
 }
 
 function logout() {
+  if (window.ZiPMEALSelect && typeof window.ZiPMEALSelect.lock === 'function') {
+    window.ZiPMEALSelect.lock();
+  }
   store.access = null;
   store.refresh = null;
   state.diner = null;
@@ -750,8 +753,8 @@ const MEAL_GROUPS = [
 ];
 const MEAL_ORDER = MEAL_GROUPS.map((g) => g.key);
 
-function mealGroupOf(mealType) {
-  const dict = state.data?.mealDict;
+function mealGroupOf(mealType, data = state.data) {
+  const dict = data?.mealDict;
   const mapped = mealType ? dict?.[mealType] : null;
   if (mapped) return mapped;
   // tartalék: a mealDict hiányában a magyar étkezésnév kezdete alapján
@@ -762,18 +765,18 @@ function mealGroupOf(mealType) {
 
 /* A menüelem "másodlagos" jelölése: "Ebéd A" -> "A", "Reggeli" -> "".
    A take-meal body-ba a választási betű (A/B/...) megy (implicit A, ha nincs). */
-function mealVariant(mealType) {
+function mealVariant(mealType, data = state.data) {
   const type = String(mealType || '').trim();
-  const group = mealGroupOf(type);
+  const group = mealGroupOf(type, data);
   const pretty = MEAL_GROUPS.find((g) => g.key === group)?.label || 'Ebéd';
   if (type === pretty) return '';
   return type.startsWith(pretty) ? type.slice(pretty.length).trim() : '';
 }
 
 /* Az étkezés teljes felirata a menükártyán, pl. "Ebéd A", "Reggeli". */
-function mealDisplayType(group, mealType) {
+function mealDisplayType(group, mealType, data = state.data) {
   const pretty = MEAL_GROUPS.find((g) => g.key === group)?.label || 'Ebéd';
-  const variant = mealVariant(mealType);
+  const variant = mealVariant(mealType, data);
   return variant ? `${pretty} ${variant}` : pretty;
 }
 
@@ -792,8 +795,8 @@ function dayGroups(menusByGroup, ordersByGroup) {
    ebéd), az `order` pedig az adott étkezéshez tartozó rendelés (a napon tehát
    reggelihez és ebédhez külön rendelés lehet). A nap-szintű `order` a
    lemondáshoz az ebéd rendelése. */
-function dayInfo(dateKey) {
-  const resp = state.data;
+function dayInfo(dateKey, data = state.data) {
+  const resp = data;
   const iso = dateKey.slice(0, 4) + '-' + dateKey.slice(4, 6) + '-' + dateKey.slice(6, 8);
   const menu = (resp?.menu || []).filter((m) => dayKey(m.mealDate) === dateKey);
   const orders = (resp?.orders || [])
@@ -801,12 +804,12 @@ function dayInfo(dateKey) {
 
   const menusByGroup = {};
   for (const m of menu) {
-    const group = mealGroupOf(m.mealType);
+    const group = mealGroupOf(m.mealType, resp);
     (menusByGroup[group] = menusByGroup[group] || []).push(m);
   }
   const ordersByGroup = {};
   for (const o of orders) {
-    const group = mealGroupOf(o.menuMeal?.mealType);
+    const group = mealGroupOf(o.menuMeal?.mealType, resp);
     (ordersByGroup[group] = ordersByGroup[group] || []).push(o);
   }
 

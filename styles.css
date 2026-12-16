@@ -1144,3 +1144,180 @@ body.search-mode #search-mode-btn {
   color: var(--primary);
   text-decoration: underline;
 }
+
+/* ---------- AI beállítások és ételválasztás ---------- */
+.ai-settings[hidden] { display: none; }
+.ai-status {
+  margin-bottom: 10px;
+  font-size: .72rem;
+  line-height: 1.45;
+  color: var(--muted);
+}
+.ai-auth-form {
+  display: grid;
+  gap: 8px;
+}
+.ai-field-label {
+  display: block;
+  font-size: .74rem;
+  font-weight: 600;
+  color: var(--text-strong);
+}
+.ai-input {
+  width: 100%;
+  box-sizing: border-box;
+  padding: 8px 10px;
+  border: 1px solid var(--line-strong);
+  border-radius: 8px;
+  background: var(--surface-2);
+  color: var(--text);
+  font: inherit;
+  font-size: .82rem;
+}
+.ai-input:focus {
+  outline: 2px solid var(--primary-line);
+  outline-offset: 1px;
+  border-color: var(--primary);
+}
+.ai-textarea {
+  resize: vertical;
+  min-height: 72px;
+  line-height: 1.45;
+}
+.ai-auth-actions { display: flex; }
+.ai-auth-form[hidden], .ai-auth-actions[hidden] { display: none; }
+.ai-error {
+  margin: 8px 0 0;
+  font-size: .72rem;
+  line-height: 1.4;
+  color: var(--danger);
+}
+.ai-error[hidden] { display: none; }
+
+body.ai-modal-open { overflow: hidden; }
+.ai-modal {
+  position: fixed;
+  inset: 0;
+  z-index: 80;
+  display: grid;
+  place-items: center;
+  padding: 16px;
+}
+.ai-modal[hidden] { display: none; }
+.ai-modal-backdrop {
+  position: absolute;
+  inset: 0;
+  background: rgba(0, 0, 0, .55);
+}
+.ai-modal-card {
+  position: relative;
+  z-index: 1;
+  display: flex;
+  flex-direction: column;
+  width: min(680px, 100%);
+  max-height: min(86vh, 820px);
+  background: var(--card);
+  border: 1px solid var(--line-strong);
+  border-radius: 14px;
+  box-shadow: var(--shadow-lg);
+  overflow: hidden;
+}
+.ai-modal-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  padding: 14px 16px;
+  border-bottom: 1px solid var(--line);
+}
+.ai-modal-head h2 {
+  margin: 0;
+  font-size: 1rem;
+  font-weight: 600;
+  color: var(--text-strong);
+}
+.ai-modal-body {
+  overflow: auto;
+  padding: 16px;
+}
+.ai-panel[hidden] { display: none; }
+.ai-copy {
+  margin: 0 0 12px;
+  font-size: .8rem;
+  line-height: 1.5;
+  color: var(--muted);
+}
+.ai-actions {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: flex-end;
+  gap: 8px;
+  margin-top: 14px;
+}
+.ai-results {
+  display: grid;
+  gap: 8px;
+}
+.ai-result-row {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  gap: 6px 12px;
+  padding: 10px;
+  border: 1px solid var(--line);
+  border-radius: 10px;
+  background: var(--surface-2);
+}
+.ai-result-head {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  gap: 4px 8px;
+}
+.ai-result-date {
+  font-size: .82rem;
+  font-weight: 600;
+  color: var(--text-strong);
+}
+.ai-result-group {
+  font-size: .68rem;
+  color: var(--muted);
+}
+.ai-result-check {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  font-size: .72rem;
+  color: var(--muted);
+  white-space: nowrap;
+}
+.ai-result-select {
+  grid-column: 1 / -1;
+  width: 100%;
+  padding: 7px 9px;
+  border: 1px solid var(--line-strong);
+  border-radius: 8px;
+  background: var(--card);
+  color: var(--text);
+  font: inherit;
+  font-size: .8rem;
+}
+.ai-result-reason {
+  grid-column: 1 / -1;
+  margin: 0;
+  font-size: .74rem;
+  line-height: 1.45;
+  color: var(--muted);
+}
+@media (max-width: 640px) {
+  .ai-modal { padding: 8px; }
+  .ai-modal-card { max-height: 92vh; }
+  .ai-modal-body { padding: 12px; }
+  .ai-result-row { grid-template-columns: 1fr; }
+  .ai-result-check { justify-self: start; }
+}
+
+/* A beállítások menü az AI szekcióval együtt is elférjen kis képernyőn. */
+.settings-menu {
+  max-height: calc(100vh - 76px);
+  overflow-y: auto;
+}

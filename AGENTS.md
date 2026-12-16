@@ -5,9 +5,9 @@ Statikus PWA (vanilla JS, build nélkül) a zipmeal.hu klienshez; GitHub Pages:
 
 ## Quick Reference
 
-- **Build:** nincs (statikus fájlok)
+- **Build:** nincs statikus build; a Docker/self-host AI külön opcionális Node backend
 - **Deploy:** `main` push → GitHub Actions / Pages
-- **Futtatás:** `index.html` böngészőben
+- **Futtatás:** statikus szerverrel (`python3 -m http.server`), vagy Dockerben (`docker compose up`)
 - **Nyelv:** minden látható szöveg és komment magyar, ékezetekkel
 
 ## Kódolvasás
@@ -23,6 +23,7 @@ offset. Ne olvasd végig az `app.js`-t. Sorokhoz: `tools/map.sh`.
 - [Navigáció és csapdák](docs/agent-instructions/week-navigation.md)
 - [UI és kódstílus](docs/agent-instructions/ui-and-style.md)
 - [Demó és tesztelés](docs/agent-instructions/testing-demo.md)
+- [AI, Docker és session auth](docs/agent-instructions/ai.md)
 - [Terminál-szabályok](docs/agent-instructions/terminal-windows.md)
 
 ## Mindig érvényes

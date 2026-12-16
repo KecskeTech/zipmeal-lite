@@ -8,6 +8,7 @@ Célzott olvasáshoz. Sor helyett függvény/szekció; a sorokat `tools/map.sh` 
 | Beállítások, V1/V2, heti/napi | `initSettingsMenu`, `syncLayoutSetting`, `initLayoutSetting`, `v1Layout`, `isDayView` |
 | Keresés mód, parser | `setSearchMode`, `initSearchMode`, `searchMealCard`, `mealSearchCourses`, `menu-parser.js` |
 | LLM fallback | `maybeParseMonthsWithAI`, `mealSearchCourses` cache-ág, `llm-parser.js` |
+| AI ételválasztás | `ai-select.js`: auth UI, `aiBuildContext`, `aiRequest`, `aiRenderResults`, `aiApply` |
 | Állapot, dátumok | `state`, `weekRangeForOffset`, `dayIso`, `dayKey`, `dayInfo`, `weekInfo` |
 | API, hónap betöltés | `api`, `fetchMonth`, `ensureMonthPayload`, `mergeWeekData`, `loadWeek`, `payloadsForWeek`, `findMealWeek` |
 | Render V1 | `renderDays`, `renderDayCard`, `mealGroupBlock`, `mealCard`, `dayBadge`, `deadlineChips` |
