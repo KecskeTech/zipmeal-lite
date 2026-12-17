@@ -33,16 +33,11 @@ Alkalmazás: https://ziplite.kecske.win/app
 - Modern felület: kísérleti `/v2` nézet heti csíkkal, összecsukható napokkal és sorba tett lemondásikonnal; a beállításokban váltható.
 - A korábban betöltött étlap, illetve korábban kiválasztott ételek láthatóak **offline** is, módosítani nyilván nem lehet őket ilyenkor.
 - Keresés mód: a topbar nagyító gombjára a menü fogásai külön Google Képes
-  linkké válnak. A levesre, a második fogásra vagy a desszertre kattintva új lapon
-  nyílik a keresés. A főétel a köretekkel és feltétekkel együtt, vesszővel
-  elválasztva kerül a keresésbe; a kenyér és a levesbetét nem. Az italok nem
-  kereshetők, és a mód egy kattintás után kikapcsol. A fogásokat AI nélküli,
-  szótár alapú parser bontja (`menu-parser.js`); a `v2` nézetben keresés módban
-  minden nap kinyílik. A parser valós menümintákon is tesztelhető:
-  `node tools/test-menu-parser.mjs` (a minta: `tools/menu-samples.json`).
-- AI (csak Docker/self-host): külön kapcsolható LLM parser fallback és AI
-  ételválasztás. Az AI funkciók **csak a dockeres változatban érhetőek el**, a
-  nyilvánoson nem.
+  linkké válnak. Automatikusan a körettel együtt keresi be, ha a másodikat keresed be.
+  Italok nem kereshetők. A fogásokat AI nélküli,
+  szótár alapú parser bontja (`menu-parser.js`); és a Dockeres változaton
+  engedélyezhető egy AI fallback azoknak az ételeknek amiket a parser nem tudott
+  feldolgozni. Feleslegesen a többi (már parseolt ételt) nem küldi el az AI-nak.
 
 ## Telepítés
 
@@ -133,7 +128,6 @@ ZiPMEALLite.demo({ breakfast: true, dinner: true }) // van reggeli és vacsora i
 ZiPMEALLite.demo({ breakfast: false, dinner: false }) // csak ebéd
 ZiPMEALLite.clearDemo() // vissza a login képernyőre
 ```
-
 A demó minden harmadik hetet üresnek jelöl, így a nyilakkal való átugrás is
 kipróbálható.
 
@@ -146,12 +140,6 @@ ennek megfelelően egyszerű, olvasható és könnyen módosítható.
 
 A projekt GNU Affero General Public License v3.0 alatt érhető el. A teljes
 licencszöveg a [LICENSE](LICENSE) fájlban található.
-
-Copyright (C) 2026 KecskeTech
-
-Ez a program szabad szoftver: terjeszthető és/vagy módosítható a Free Software
-Foundation által kiadott GNU Affero General Public License feltételei szerint,
-akár a licenc 3. verziója, akár (választásod szerint) egy későbbi verzió alapján.
 
 ## Megjegyzés
 
