@@ -1256,12 +1256,12 @@ body.ai-modal-open { overflow: hidden; }
 }
 .ai-results {
   display: grid;
-  gap: 8px;
+  gap: 10px;
 }
 .ai-result-row {
-  display: grid;
-  grid-template-columns: minmax(0, 1fr) auto;
-  gap: 6px 12px;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
   padding: 10px;
   border: 1px solid var(--line);
   border-radius: 10px;
@@ -1282,38 +1282,25 @@ body.ai-modal-open { overflow: hidden; }
   font-size: .68rem;
   color: var(--muted);
 }
-.ai-result-check {
-  display: inline-flex;
-  align-items: center;
-  gap: 4px;
-  font-size: .72rem;
-  color: var(--muted);
-  white-space: nowrap;
+.ai-result-choices {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 8px;
 }
-.ai-result-select {
-  grid-column: 1 / -1;
-  width: 100%;
-  padding: 7px 9px;
-  border: 1px solid var(--line-strong);
-  border-radius: 8px;
+.ai-result-choice {
+  padding: 10px;
   background: var(--card);
-  color: var(--text);
-  font: inherit;
-  font-size: .8rem;
 }
-.ai-result-reason {
-  grid-column: 1 / -1;
-  margin: 0;
-  font-size: .74rem;
-  line-height: 1.45;
-  color: var(--muted);
+.ai-result-choice .meal-name {
+  font-size: .82rem;
+}
+@media (max-width: 480px) {
+  .ai-result-choices { grid-template-columns: 1fr; }
 }
 @media (max-width: 640px) {
   .ai-modal { padding: 8px; }
   .ai-modal-card { max-height: 92vh; }
   .ai-modal-body { padding: 12px; }
-  .ai-result-row { grid-template-columns: 1fr; }
-  .ai-result-check { justify-self: start; }
 }
 
 /* A beállítások menü az AI szekcióval együtt is elférjen kis képernyőn. */

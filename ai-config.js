@@ -15,5 +15,6 @@ window.ZIPMEAL_AI = {
   sessionEndpoint: '/api/ai/session',
   parserModel: '',
   selectModel: '',
+  selectDays: 62,
   promptVersion: 'menu-parser-v1',
 };

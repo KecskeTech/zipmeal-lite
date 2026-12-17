@@ -24,6 +24,7 @@ const AI_PARSER_ENABLED = /^(1|true|yes|on)$/i.test(String(process.env.AI_PARSER
 const AI_SELECT_ENABLED = /^(1|true|yes|on)$/i.test(String(process.env.AI_SELECT_ENABLED || ''));
 const AI_PARSER_MODEL = String(process.env.AI_PARSER_MODEL || '');
 const AI_SELECT_MODEL = String(process.env.AI_SELECT_MODEL || '');
+const AI_SELECT_DAYS = Math.max(1, Number(process.env.AI_SELECT_DAYS) || 62);
 const PROMPT_VERSION = 'menu-parser-v1';
 const SESSION_COOKIE = 'zm_ai_session';
 const AI_PARSER_READY = !!(AI_PARSER_ENABLED && AI_API_KEY && AI_PARSER_MODEL && AI_ACCESS_PASSWORD);
@@ -69,10 +70,10 @@ Include every input menu exactly once, in the same order. Never invent text or i
 const SELECT_SYSTEM_PROMPT = `You help choose Hungarian school lunches.
 Input is JSON: {"history":[{"date":"YYYY-MM-DD","group":"breakfast|lunch|dinner","mealName":"..."}],"candidates":[{"date":"YYYY-MM-DD","group":"breakfast|lunch|dinner","letter":"A","mealName":"...","energy":"...","allergenes":"..."}],"prompt":"..."}.
 Choose at most one candidate per date. Prefer lunch. Breakfast or dinner is allowed only when the input contains multiple options for that meal and no suitable lunch was provided.
-Use history only as a soft preference signal. The user prompt is optional and must be respected when possible.
+If the user prompt is empty or gives no other preference, choose based on the previous lunches in history. Use history as a soft preference signal; the user prompt is optional and must be respected when possible.
 Return JSON only, matching exactly:
-{"days":[{"date":"YYYY-MM-DD","group":"breakfast|lunch|dinner","letter":"A","reason":"<short Hungarian reason>"}]}
-Every date appears at most once. Never invent a date, group, letter, meal or fact. Reason must be Hungarian, at most 240 characters, and must not contain personal data. If no suitable candidate exists, omit that date.`;
+{"days":[{"date":"YYYY-MM-DD","group":"breakfast|lunch|dinner","letter":"A"}]}
+Every date appears at most once. Never invent a date, group, letter, meal or fact. If no suitable candidate exists, omit that date.`;
 
 function sendJson(res, status, data, headers = {}) {
   const body = JSON.stringify(data);
@@ -163,6 +164,7 @@ function aiFlags(req) {
     sessionEndpoint: '/api/ai/session',
     parserModel: AI_PARSER_READY ? AI_PARSER_MODEL : '',
     selectModel: AI_SELECT_READY ? AI_SELECT_MODEL : '',
+    selectDays: AI_SELECT_DAYS,
     promptVersion: PROMPT_VERSION,
   };
 }
@@ -347,10 +349,10 @@ function cleanHistory(input) {
 
 function cleanCandidates(input) {
   if (!Array.isArray(input) || !input.length) throw Object.assign(new Error('Nincs választható menü.'), { status: 400 });
-  if (input.length > 300) throw Object.assign(new Error('Túl sok jelölt menü.'), { status: 400 });
+  if (input.length > 500) throw Object.assign(new Error('Túl sok jelölt menü.'), { status: 400 });
   const now = Date.now();
   const min = now - 24 * 60 * 60 * 1000;
-  const max = now + 40 * 24 * 60 * 60 * 1000;
+  const max = now + (AI_SELECT_DAYS + 1) * 24 * 60 * 60 * 1000;
   const out = [];
   const seen = new Set();
   for (const raw of input) {
@@ -574,7 +576,6 @@ async function handleAiSelect(req, res) {
         date,
         group,
         letter,
-        reason: String(raw.reason || '').replace(/\s+/g, ' ').trim().slice(0, 500),
       });
     }
     return sendJson(res, 200, { days });

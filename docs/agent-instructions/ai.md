@@ -5,6 +5,7 @@
 - Docker (`server.mjs`): két külön funkció, külön env kapcsolóval.
   - `AI_PARSER_ENABLED` + `AI_PARSER_MODEL`: LLM parser fallback.
   - `AI_SELECT_ENABLED` + `AI_SELECT_MODEL`: AI ételválasztás.
+  - `AI_SELECT_DAYS`: a jelöltablak hossza napban (alap: 62).
 - Minden AI funkcióhoz kötelező az `AI_ACCESS_PASSWORD`. Ha hiányzik, a szerver fail closed: a flag `false`, az endpoint `503`.
 - Képgenerálás nincs.
 
@@ -27,11 +28,11 @@
 ## AI ételválasztás
 - Kliens: `ai-select.js`, topbar AI gomb + beállítások AI szekció + modális review.
 - Előzmény: elmúlt 90 nap kiválasztott menüi.
-- Jelöltek: következő max 31 nap, elsődlegesen ebéd; reggeli/vacsora csak több menü esetén.
+- Jelöltek: következő max 62 nap (`AI_SELECT_DAYS`), elsődlegesen ebéd; reggeli/vacsora csak több menü esetén.
 - Csak olyan nap kerül be, ahol van rendelés, nincs lemondva, nincs már kiválasztva, és a választási határidő nyitva van.
 - A kérés nem tartalmaz nevet, kártyaszámot, institutionId-t vagy ZipMEAL tokent.
-- A válasz: naponként egy `{date, group, letter, reason}`; a szerver a jelöltlistához validál.
-- A kliens naponként review-ol, másik étel is választható, checkboxszal kihagyható. Csak jóváhagyás után hívja a meglévő `chooseMeal`-t.
+- A válasz: naponként egy `{date, group, letter}`; a szerver a jelöltlistához validál. Indoklás nincs.
+- A kliens naponként A/B kártyákkal review-ol; az AI választása ki van jelölve, kattintással másik étel vagy kihagyás választható. A „Kiválasztom” a kijelölt napokra hívja a meglévő `chooseMeal`-t.
 - Nincs egész hetes auto-apply.
 
 ## Szerver

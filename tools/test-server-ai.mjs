@@ -91,7 +91,6 @@ async function startMockProvider() {
           date: candidate.date,
           group: candidate.group,
           letter: candidate.letter,
-          reason: 'Teszt javaslat.',
         }] : [],
       };
     }
@@ -140,6 +139,7 @@ async function main() {
     assert(configText.includes('"parserFallback":true'), 'A parser fallback nincs bekapcsolva.');
     assert(configText.includes('"autoSelect":true'), 'Az AI select nincs bekapcsolva.');
     assert(configText.includes('"authRequired":true'), 'Az AI auth nincs bekapcsolva.');
+    assert(configText.includes('"selectDays":62'), 'Az AI select napablak nem 62.');
     assert(!configText.includes(API_KEY), 'A provider kulcs kiszivárgott az ai-config.js-be.');
     assert(!configText.includes(PASSWORD), 'Az AI jelszó kiszivárgott az ai-config.js-be.');
 
@@ -181,6 +181,22 @@ async function main() {
     assert(select.status === 200, 'Az AI select nem 200 volt.');
     const selectData = await select.json();
     assert(selectData.days?.[0]?.letter === 'A', 'Az AI select válasz hibás.');
+    assert(!('reason' in (selectData.days?.[0] || {})), 'Az AI select indoklást adott vissza.');
+
+    const futureDate = new Date(Date.now() + 45 * 24 * 60 * 60 * 1000).toISOString().slice(0, 10);
+    const futureSelect = await postJson(base + '/api/ai/select', {
+      history: [],
+      candidates: [{
+        date: futureDate,
+        group: 'lunch',
+        letter: 'A',
+        mealName: 'Leves, Rizs',
+      }],
+      prompt: '',
+    }, { Cookie: cookie });
+    assert(futureSelect.status === 200, 'A 45 napos AI select nem 200 volt.');
+    const futureData = await futureSelect.json();
+    assert(futureData.days?.[0]?.letter === 'A', 'A 45 napos jelölt kimaradt.');
 
     const logout = await fetch(base + '/api/ai/session', { method: 'DELETE', headers: { Cookie: cookie } });
     assert(logout.status === 200, 'A logout nem 200 volt.');

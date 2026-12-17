@@ -54,10 +54,11 @@ provider kulcs és az AI jelszó csak szerveroldalon, envben van.
   csak a `other` szegmenst tartalmazó menüneveket küldi az LLM-nek, általában
   havonta egy batch-ben. Az eredményt JSON- és szöveg-ellenőrzés után a
   `zm_ai_parse_v1` cache tárolja; hiba vagy offline esetén marad a szabályparser.
-- **AI ételválasztás** (`AI_SELECT_ENABLED`): max. 31 napra javasol, az elmúlt
+- **AI ételválasztás** (`AI_SELECT_ENABLED`): max. 62 napra javasol, az elmúlt
   90 nap ebédjei alapján. Elsődlegesen ebédet választ; reggelit/vacsorát csak több
-  menü esetén. A javaslatot naponként át kell nézni, és csak a jóváhagyott napok
-  kerülnek be. Nincs automatikus hétalkalmazás.
+  menü esetén. A javaslat naponként átnézhető, az A/B közül a kívánt menü
+  kijelölhető, és csak a kijelölt napok kerülnek be. Nincs automatikus
+  hétalkalmazás.
 
 Az AI végpontokat `AI_ACCESS_PASSWORD` védi: a jelszóból rövid élettartamú,
 HttpOnly session cookie lesz, nem kerül localStorage-ba. A Zipmeal token nem megy
@@ -102,6 +103,7 @@ Fontosabb env változók:
 | `AI_PARSER_MODEL` | a parser fallback modellje |
 | `AI_SELECT_ENABLED` | `true` → AI ételválasztás be |
 | `AI_SELECT_MODEL` | az ételválasztás modellje |
+| `AI_SELECT_DAYS` | hány napra előre jelöljön (alap: `62`) |
 | `AI_MAX_MENUS`, `AI_MAX_TOKENS`, `AI_TIMEOUT_MS` | limitek |
 | `AI_SESSION_TTL_MIN` | AI session élettartama percben |
 | `AI_LOGIN_RATE_LIMIT` | AI jelszó-próbák / 5 perc / IP |

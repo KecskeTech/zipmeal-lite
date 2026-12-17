@@ -282,7 +282,7 @@
             <p class="ai-error" data-ai-request-error hidden></p>
           </section>
           <section class="ai-panel" data-ai-panel="result" hidden>
-            <p class="ai-copy">Nézd át a javaslatokat. A legördülővel másik ételt is választhatsz, a pipával pedig kihagyhatsz egy napot. Csak a jóváhagyott napok kerülnek kiválasztásra.</p>
+            <p class="ai-copy">Kattints arra a menüre, amelyiket kéred; az AI választása előre ki van jelölve. A kijelölés ismételt kattintással törölhető, így kihagyhatod a napot. Csak a kijelölt napok kerülnek kiválasztásra.</p>
             <div class="ai-results" data-ai-results></div>
             <div class="ai-actions">
               <button class="btn ghost small" type="button" data-ai-back>Vissza</button>
@@ -315,6 +315,7 @@
     });
     ui.generateBtn.addEventListener('click', aiRequest);
     ui.applyBtn.addEventListener('click', aiApply);
+    ui.results.addEventListener('click', aiChoiceClick);
     modal.querySelector('[data-ai-back]').addEventListener('click', () => aiShowPanel('request'));
     document.addEventListener('keydown', (e) => {
       if (e.key === 'Escape' && aiState.modalOpen) aiCloseDialog();
@@ -359,8 +360,9 @@
 
   async function aiBuildContext() {
     const today = todayIso();
+    const selectDays = Math.max(1, Number(aiCfg().selectDays) || 62);
     const historyStart = aiDateAdd(today, -90);
-    const candidateEnd = aiDateAdd(today, 31);
+    const candidateEnd = aiDateAdd(today, selectDays);
     const keys = aiMonthKeys(historyStart, candidateEnd);
     const payloads = [];
     for (const key of keys) {
@@ -394,7 +396,7 @@
     const seenCandidates = new Set();
     let dayCount = 0;
     for (let d = new Date(today + 'T12:00:00'); localIso(d) <= candidateEnd; d.setDate(d.getDate() + 1)) {
-      if (dayCount >= 31) break;
+      if (dayCount >= selectDays) break;
       const iso = localIso(d);
       const day = dayInfo(iso.replace(/-/g, ''), data);
       const groups = day.groups || [];
@@ -491,6 +493,22 @@
     }
   }
 
+  function aiChoiceClick(e) {
+    const btn = e.target.closest('[data-ai-choice]');
+    if (!btn || !ui.results.contains(btn)) return;
+    const row = btn.closest('[data-ai-row]');
+    if (!row) return;
+    const letter = btn.dataset.aiChoice || '';
+    const next = row.dataset.selected === letter ? '' : letter;
+    row.dataset.selected = next;
+    row.querySelectorAll('[data-ai-choice]').forEach((choice) => {
+      const selected = choice.dataset.aiChoice === next;
+      choice.classList.toggle('selected', selected);
+      choice.setAttribute('aria-pressed', selected ? 'true' : 'false');
+    });
+    aiSetApplyError('');
+  }
+
   function aiRenderResults() {
     ui.results.innerHTML = '';
     if (!aiState.candidates.length) {
@@ -510,11 +528,13 @@
 
     for (const [date, candidates] of byDate) {
       const rec = resultsByDate.get(date);
+      const selectedLetter = rec ? rec.letter : '';
       const row = document.createElement('div');
       row.className = 'ai-result-row';
       row.dataset.aiRow = '';
       row.dataset.date = date;
       row.dataset.group = candidates[0].group;
+      row.dataset.selected = selectedLetter;
 
       const head = document.createElement('div');
       head.className = 'ai-result-head';
@@ -526,30 +546,35 @@
       groupEl.textContent = aiGroupLabel(candidates[0].group);
       head.append(dateEl, groupEl);
 
-      const checkLabel = document.createElement('label');
-      checkLabel.className = 'ai-result-check';
-      const check = document.createElement('input');
-      check.type = 'checkbox';
-      check.checked = !!rec;
-      check.disabled = !rec;
-      checkLabel.append(check, document.createTextNode(' Jóváhagyom'));
-
-      const select = document.createElement('select');
-      select.className = 'ai-result-select';
+      const choices = document.createElement('div');
+      choices.className = 'ai-result-choices';
       for (const candidate of candidates) {
-        const option = document.createElement('option');
-        option.value = candidate.letter;
-        option.textContent = candidate.label + ': ' + candidate.mealName;
-        option.selected = !!rec && rec.letter === candidate.letter;
-        select.appendChild(option);
+        const selected = candidate.letter === selectedLetter;
+        const btn = document.createElement('button');
+        btn.type = 'button';
+        btn.className = 'meal-choice ai-result-choice' + (selected ? ' selected' : '');
+        btn.dataset.aiChoice = candidate.letter;
+        btn.setAttribute('aria-pressed', selected ? 'true' : 'false');
+        btn.setAttribute('aria-label', candidate.label + ': ' + candidate.mealName);
+
+        const tag = document.createElement('span');
+        tag.className = 'meal-tag meal-tag-' + candidate.group;
+        tag.textContent = candidate.letter || candidate.label;
+        const name = document.createElement('div');
+        name.className = 'meal-name';
+        name.textContent = candidate.mealName;
+        btn.append(tag, name);
+
+        if (candidate.energy) {
+          const meta = document.createElement('div');
+          meta.className = 'meal-meta';
+          meta.textContent = candidate.energy + ' kcal';
+          btn.appendChild(meta);
+        }
+        choices.appendChild(btn);
       }
-      if (!rec) select.disabled = true;
 
-      const reason = document.createElement('p');
-      reason.className = 'ai-result-reason';
-      reason.textContent = rec && rec.reason ? rec.reason : 'Nincs AI javaslat erre a napra.';
-
-      row.append(head, checkLabel, select, reason);
+      row.append(head, choices);
       ui.results.appendChild(row);
     }
 
@@ -561,11 +586,10 @@
     const rows = Array.from(ui.results.querySelectorAll('[data-ai-row]'));
     const picks = [];
     for (const row of rows) {
-      const check = row.querySelector('input[type="checkbox"]');
-      const select = row.querySelector('select');
-      if (!check || !check.checked || !select) continue;
+      const letter = row.dataset.selected || '';
+      if (!letter) continue;
       const candidate = aiState.candidates.find((c) =>
-        c.date === row.dataset.date && c.group === row.dataset.group && c.letter === select.value);
+        c.date === row.dataset.date && c.group === row.dataset.group && c.letter === letter);
       if (candidate) picks.push(candidate);
     }
     if (!picks.length) {

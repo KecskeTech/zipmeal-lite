@@ -11,7 +11,7 @@ app (`noindex`), `styles.css` + `app.js` (vanilla JS, globális függvények) + 
 | `app.js` | API, tokenek, heti/napi nézet, render, demó |
 | `menu-parser.js` | AI nélküli menüparser: fogások (leves/főétel/köret/desszert/ital) |
 | `llm-parser.js` | Docker-only LLM fallback kliens: csak `other` menük batch-kérése + cache |
-| `ai-select.js` | Docker-only AI ételválasztás: auth UI, 90 nap előzmény, 31 nap jelölt, review, apply |
+| `ai-select.js` | Docker-only AI ételválasztás: auth UI, 90 nap előzmény, 62 nap jelölt, review, apply |
 | `ai-config.js` | AI flagek; publikuson minden `false`, a Docker szerver dinamikusan írja |
 | `server.mjs` | Docker/self-host: statikus kiszolgálás, `/ai-config.js`, `/api/ai/session`, `/api/ai/parse`, `/api/ai/select` |
 | `Dockerfile`, `docker-compose.yml`, `.env.example` | self-host image, compose, env minta |
